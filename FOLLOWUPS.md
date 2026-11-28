@@ -10,4 +10,13 @@ From the S7 audit (AUDIT.md at 4c590e9). Each one is a named limit until it is f
 | A14 | audit | thresholds report: folds with no template are not reported apart; the visibility gate counts frames differently from the template builder | report wording; the limits themselves are fixed under A5 |
 | A15 | audit | Streak day is the device's calendar day, not IST; a corrupt saved store drops writes; a locked lesson can be finished by typing the address | the demo device is in IST; the address trick is not a learner's journey |
 | A16 | audit | Tests share the normalisation they test; no left-handed signer case; the Interpret "sure word" journey injects HTML | the S6-prep real-hands journey and stranger test cover the live path |
+| T1-2 | tester T1 | Lesson done says "0 of 4 camera checks passed" to a learner who never tried the camera, and hides the quiz score | partly changed by A10 (covered vs checked); re-test |
+| T1-3 | tester T1 | You page is cut off on the right at 320 px | polish pass after the Musts |
+| T1-4 | tester T1 | Sign page cramped at 768 px; the "Camera check" tag is cut off | polish pass |
+| T1-5 | tester T1 | The sign page's back arrow always goes to the plain Dictionary | browser Back works |
+| T1-6 | tester T1 | With the Numbers chip on, searching "hello" says the sign does not exist | polish pass |
+| T1-7 | tester T1 | Next and Skip only still counts a lesson as covered and adds to the streak | by design after A10: covered unlocks, only checked signs count as shown |
+| T1-8 | tester T1 | The Interpret tab asks for the camera as soon as it opens | polish pass: ask on a tap |
+| T1-9 | tester T1 | Minutes round up to at least 1 per lesson | polish pass |
+| T1-10..17 | tester T1 | Nice: resume mid-lesson, streak-ended note, "2 days" grammar, first letter of the printed word, title focus box, Google Fonts on every visit, locked-lesson hint, "thankyou" search | Nice never blocks |
 | A17 | audit | `#/%ZZ` crashes the router; the microphone has no note that the browser may send speech away for recognition | small; queued right after the Must fixes |
