@@ -59,12 +59,14 @@ export function quizView(ctx, lesson, q, next) {
 }
 
 /** Save the tapped answer for the question in the address and draw the screen again. */
-export function answerHandler(root, getQuestion) {
+export function answerHandler(root, getQuestion, progress) {
   const onClick = (e) => {
     const b = e.target.closest('[data-answer]');
     if (!b || b.disabled) return;
-    const { lessonId, q } = getQuestion();
+    const { lessonId, q, signId } = getQuestion();
     runFor(lessonId).answers[q] = b.dataset.answer;
+    // A right answer is the only thing the quick check can show; watching or skipping never marks a sign as shown.
+    if (progress && signId && b.dataset.answer === signId) progress.markShown([signId]);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
   root.addEventListener('click', onClick);
@@ -92,5 +94,5 @@ export function render(ctx) {
 export function mount(root, ctx) {
   const { lesson, q } = here(ctx);
   if (!lesson) return null;
-  return answerHandler(root, () => ({ lessonId: lesson.id, q }));
+  return answerHandler(root, () => ({ lessonId: lesson.id, q, signId: lesson.signs[q] }), ctx.progress);
 }

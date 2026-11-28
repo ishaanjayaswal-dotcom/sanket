@@ -37,55 +37,114 @@ async function loadJSON(url) {
   return r.json();
 }
 
+const hasNumber = (x) => typeof x === 'number' && Number.isFinite(x);
+
+/**
+ * The camera only checks a sign that has recorded examples AND a calibrated limit. A sign marked "camera" in signs.json
+ * without both is shown as watch only everywhere (sign.check becomes 'watch'; sign.plannedCheck keeps the plan).
+ * Returns what the screens print: how many signs the camera checks, and how many people recorded the examples.
+ */
+export function applyCameraReadiness(signs, templates, thresholds) {
+  const t = templates && typeof templates === 'object' ? templates : {};
+  const th = thresholds && typeof thresholds === 'object' ? thresholds : {};
+  const people = new Set();
+  let examples = 0;
+  for (const s of signs) {
+    s.plannedCheck = s.plannedCheck || s.check;
+    const list = Array.isArray(t[s.id]) ? t[s.id].filter((e) => e && typeof e === 'object') : [];
+    const calibrated = th[s.id] && hasNumber(th[s.id].got) && hasNumber(th[s.id].close);
+    const ready = s.plannedCheck === 'camera' && list.length > 0 && calibrated;
+    s.check = ready ? 'camera' : 'watch';
+    if (ready) { examples += list.length; for (const e of list) if (e.person) people.add(String(e.person)); }
+  }
+  const cameraSigns = signs.filter((s) => s.check === 'camera');
+  return { cameraSigns, cameraCount: cameraSigns.length, people: people.size, examples };
+}
+
 /** Everything screens read about signs and lessons. Counts are computed here, never typed in a screen. */
 export async function loadData() {
-  const [signs, course, labels] = await Promise.all([
+  const [signs, course, labels, templates, thresholds] = await Promise.all([
     loadJSON('js/data/signs.json'), loadJSON('js/data/lessons.json'),
-    // Where each clip's burned-in word label sits (tools/find_labels.py). Optional: without it nothing is covered.
+    // Where each clip's burned-in word sits (tools/find_labels.py). Optional: without it nothing is covered.
     loadJSON('clips/labels.json').catch(() => ({})),
+    // Recorded examples and calibrated limits. Optional: without them no sign is camera-checked.
+    loadJSON('js/data/templates.json').catch(() => ({})),
+    loadJSON('js/data/thresholds.json').catch(() => ({})),
   ]);
   for (const s of signs) if (labels[s.id]) s.label = labels[s.id];
+  const camera = applyCameraReadiness(signs, templates, thresholds);
   const byId = Object.fromEntries(signs.map((s) => [s.id, s]));
   const lessonById = Object.fromEntries(course.lessons.map((l) => [l.id, l]));
-  const cameraSigns = signs.filter((s) => s.check === 'camera');
   return {
     signs, byId, lessons: course.lessons, lessonById, units: course.units, categories: course.categories,
-    cameraSigns, cameraCount: cameraSigns.length, total: signs.length,
+    cameraSigns: camera.cameraSigns, cameraCount: camera.cameraCount, people: camera.people, examples: camera.examples,
+    total: signs.length,
   };
 }
 
-const root = document.getElementById('root');
-let data = null;
-let cleanup = null;
-let first = true;
+/**
+ * The router. `env` is injectable so tests can run it with a tiny fake DOM:
+ * { root, win (addEventListener, scrollTo), loc ({hash, replace}), doc ({title}), routes, loadData, progress, wire }.
+ */
+export function createRouter(env = {}) {
+  const { root, win, loc } = env;
+  const doc = env.doc || (typeof document !== 'undefined' ? document : { title: '' });
+  const routes = env.routes || ROUTES;
+  const getData = env.loadData || loadData;
+  const store = env.progress || progress;
+  const wireRoot = env.wire || wire;
+  let data = null;
+  let cleanup = null;
+  let first = true;
 
-async function render() {
-  const route = parseHash(location.hash);
-  const load = ROUTES[route.name];
-  if (typeof cleanup === 'function') { try { cleanup(); } catch { /* screen cleanup must not block navigation */ } }
-  cleanup = null;
-  if (!load) { location.replace('#/'); return; }
-  try {
-    data = data || await loadData();
-    const mod = await load();
-    const ctx = { data, progress, today: dayKey(), ...route, go: (h) => { location.hash = h; } };
-    root.innerHTML = await mod.render(ctx);
-    document.title = (mod.meta && mod.meta.title ? `${typeof mod.meta.title === 'function' ? mod.meta.title(ctx) : mod.meta.title} · ` : '') + 'Sanket';
-    wire(root);
-    cleanup = mod.mount ? mod.mount(root, ctx) : null;
-    if (!first) {
-      window.scrollTo(0, 0);
-      const h = root.querySelector('h1');
-      if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  // Render generation: every render takes a number; only the newest may write the page, mount or show an error.
+  // A slow screen that finishes after the learner moved on is dropped, so the title, the page and the address agree.
+  let generation = 0;
+
+  async function render() {
+    const mine = ++generation;
+    const stale = () => mine !== generation;
+    const route = parseHash(loc.hash);
+    const load = routes[route.name];
+    if (typeof cleanup === 'function') { try { cleanup(); } catch { /* screen cleanup must not block navigation */ } }
+    cleanup = null;
+    if (!load) { loc.replace('#/'); return; }
+    try {
+      data = data || await getData();
+      if (stale()) return;
+      const mod = await load();
+      if (stale()) return;
+      const ctx = { data, progress: store, today: dayKey(), ...route, go: (h) => { loc.hash = h; } };
+      const html = await mod.render(ctx);
+      if (stale()) return;
+      root.innerHTML = html;
+      doc.title = (mod.meta && mod.meta.title ? `${typeof mod.meta.title === 'function' ? mod.meta.title(ctx) : mod.meta.title} · ` : '') + 'Sanket';
+      wireRoot(root);
+      cleanup = mod.mount ? mod.mount(root, ctx) : null;
+      if (!first) {
+        win.scrollTo(0, 0);
+        const h = root.querySelector('h1');
+        if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      }
+      first = false;
+    } catch (err) {
+      if (stale()) return;
+      console.warn('Sanket could not open this screen:', err);
+      root.innerHTML = `<main class="main"><div class="wrap narrow">${errorState({ text: 'Sanket could not open this page. Check your connection and try again.' })}</div></main>`;
+      root.querySelector('[data-reload]')?.addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
     }
-    first = false;
-  } catch (err) {
-    console.warn('Sanket could not open this screen:', err);
-    root.innerHTML = `<main class="main"><div class="wrap narrow">${errorState({ text: 'Sanket could not open this page. Check your connection and try again.' })}</div></main>`;
-    root.querySelector('[data-reload]')?.addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
   }
+
+  return {
+    render,
+    start() {
+      root.innerHTML = `<main class="main"><div class="wrap">${loadingState()}</div></main>`;
+      win.addEventListener('hashchange', render);
+      return render();
+    },
+  };
 }
 
-root.innerHTML = `<main class="main"><div class="wrap">${loadingState()}</div></main>`;
-window.addEventListener('hashchange', render);
-render();
+if (typeof document !== 'undefined' && document.getElementById('root')) {
+  createRouter({ root: document.getElementById('root'), win: window, loc: location }).start();
+}

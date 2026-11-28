@@ -20,8 +20,17 @@ async function loadResults() {
 export const resultCell = (measured, row) => (measured && row.result != null && row.result !== ''
   ? `<b>${esc(row.result)}</b>` : '<span class="tag">Not run yet</span>');
 
+/** What the examples are, from the data: no number of people unless the recordings carry at least two. */
+export function examplesText({ cameraCount, people }) {
+  if (!cameraCount) return 'Recorded examples are not ready yet, so the camera does not check any sign for now.';
+  return people >= 2 ? `Recordings of each sign from ${people} people.` : 'Recorded examples of each sign.';
+}
+
 export async function render(ctx) {
   const { cameraCount, total } = ctx.data;
+  const can = cameraCount
+    ? [`Check ${cameraCount} of the ${total} signs`, 'Tell you which finger or hand is off', 'Say "I can\'t see your hands" instead of marking you wrong', 'Work with the video never leaving this device']
+    : [`Show all ${total} signs as clips from deaf signers`, 'Play each clip slowly, as many times as you like', 'Keep your progress on this device, with no account', 'Work with the video never leaving this device'];
   const results = await loadResults();
   const table = results
     ? `<table class="t mt8"><thead><tr><th>Test</th><th class="r">Target</th><th class="r">Result</th></tr></thead><tbody>
@@ -31,11 +40,11 @@ export async function render(ctx) {
   const body = `<div class="steps">
       <div class="step"><span class="n">1</span><b>Finds your hands</b><p>21 points on each hand, found inside your browser.</p></div>
       <div class="step"><span class="n">2</span><b>Tidies the points</b><p>A small hand far away and a big hand close up look the same.</p></div>
-      <div class="step"><span class="n">3</span><b>Compares with examples</b><p>Recordings of each sign from 3 people.</p></div>
+      <div class="step"><span class="n">3</span><b>Compares with examples</b><p>${esc(examplesText(ctx.data))}</p></div>
       <div class="step"><span class="n">4</span><b>Answers in 3 bands</b><p>Got it, Close with one tip, or Try again.</p></div></div>
     <section class="card mt16"><div class="label">What stays on your device</div>
       <p class="mt8">The camera sees your hands as points, not as a picture. The points are worked out in your browser on this device. No video, no photo and no hand points are sent anywhere. Your progress is saved on this device only.</p></section>
-    <div class="yn mt16"><section class="card"><div class="label">It can</div><ul><li>Check ${cameraCount} of the ${total} signs</li><li>Tell you which finger or hand is off</li><li>Say "I can't see your hands" instead of marking you wrong</li><li>Work with the video never leaving this device</li></ul></section>
+    <div class="yn mt16"><section class="card"><div class="label">It can</div><ul>${can.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
       <section class="card"><div class="label">It cannot yet</div><ul><li>See your face or body, which are part of a sign</li><li>Follow fast two-hand signs, where the hands touch or cross</li><li>Check letters, because there are no letter clips</li><li>Read sentences or signs it was not shown</li><li>Replace a human interpreter</li></ul></section></div>
     <section class="card mt16"><div class="label">Our tests</div>${table}
       <p class="muted small mt12">A result shows here only after a real run. Until then it says "Not run yet".</p></section>

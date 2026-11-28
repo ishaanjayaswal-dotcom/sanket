@@ -48,5 +48,8 @@ export function render(ctx) {
 export function mount(root, ctx) {
   const lesson = ctx.data.lessonById[ctx.params[0]];
   if (!lesson) return null;
-  return answerHandler(root, () => ({ lessonId: lesson.id, q: (parseInt(ctx.params[1] || '0', 10) || 0) - lesson.signs.length }));
+  return answerHandler(root, () => {
+    const q = (parseInt(ctx.params[1] || '0', 10) || 0) - lesson.signs.length;
+    return { lessonId: lesson.id, q, signId: lesson.signs[q] };
+  }, ctx.progress);
 }

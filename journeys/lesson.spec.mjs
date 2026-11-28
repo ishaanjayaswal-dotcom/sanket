@@ -93,6 +93,89 @@ test("all six lessons open at every step with no page errors", async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+// Watch five signs, then either skip every quick check or answer them all right or all wrong.
+async function runLesson(page, how) {
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator(".label", { hasText: `New sign · ${i + 1} of 5` })).toBeVisible();
+    await page.locator(".ffoot a.btn.ghost, .ffoot a.btn.pri").filter({ hasText: /camera now|Next sign|Quick check/ }).first().click();
+  }
+  for (let q = 0; q < 5; q++) {
+    await expect(page.locator(".label", { hasText: `Quick check · ${q + 1} of 5` })).toBeVisible();
+    if (how === "skip") {
+      await page.locator(".ffoot a.btn", { hasText: "Skip" }).click();
+      continue;
+    }
+    const rightWord = await page.evaluate(() => { // the tile whose word is the answer is the one the clip shows: ask the app
+      const s = document.querySelector("[data-player] video")?.getAttribute("src") || "";
+      return s.split("/").pop().replace(".mp4", "");
+    });
+    const tiles = page.locator("button.ans");
+    const ids = await tiles.evaluateAll((els) => els.map((e) => e.dataset.answer));
+    const pick = how === "right" ? ids.indexOf(rightWord) : ids.findIndex((id) => id !== rightWord);
+    await tiles.nth(pick).click();
+    await page.locator(".ffoot a.btn", { hasText: "Continue" }).click();
+  }
+  await expect(page.locator("h1", { hasText: "Lesson done" })).toBeVisible();
+}
+
+test("A10: skipping every quick check finishes and unlocks, but claims no sign was checked", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("#/");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("#/lesson/l1/0");
+  await runLesson(page, "skip");
+  await expect(page.getByText("You can now sign")).toHaveCount(0);
+  await expect(page.getByText("Signs you know now")).toHaveCount(0);
+  await expect(page.locator("[data-covered]")).toContainText("You went through Hello, Thank you, Please, Sorry and Yes");
+  await expect(page.locator("[data-checked]").first()).toContainText("None of these signs is checked yet");
+  await expect(page.locator("[data-stat=checked]")).toContainText("0 of 5");
+  await expect(page.locator("[data-stat=new]")).toContainText("5");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sanket.v1")));
+  expect(saved.learned).toEqual(["hello", "thank-you", "please", "sorry", "yes"]); // still unlocks lesson 2
+  expect(saved.shown).toEqual([]);
+  // The same lesson again: nothing is new.
+  await page.getByRole("link", { name: "Practise these again" }).click();
+  await runLesson(page, "skip");
+  await expect(page.locator("[data-stat=new]")).toContainText("0");
+  expect(errors).toEqual([]);
+});
+
+test("A10: right quick-check answers are listed as checked, wrong ones are not", async ({ page }) => {
+  await page.goto("#/");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("#/lesson/l1/0");
+  await runLesson(page, "wrong");
+  await expect(page.locator("[data-stat=checked]")).toContainText("0 of 5");
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem("sanket.v1")))).shown).toEqual([]);
+  await page.getByRole("link", { name: "Practise these again" }).click();
+  await runLesson(page, "right");
+  await expect(page.locator("[data-stat=checked]")).toContainText("5 of 5");
+  await expect(page.locator("[data-checked]").first()).toContainText("Checked: Hello, Thank you, Please, Sorry and Yes");
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem("sanket.v1")))).shown.length).toBe(5);
+});
+
+test("A9: a slow screen that finishes after the learner went back does not take over the page", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  let release; const gate = new Promise((r) => { release = r; });
+  let requested = false;
+  await page.route("**/js/data/results.json*", async (route) => { requested = true; await gate; await route.continue(); });
+  await page.goto("#/");
+  await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
+  await page.evaluate(() => { location.hash = "#/limits"; }); // the Limits screen is now waiting on its table
+  await expect.poll(() => requested).toBe(true);
+  await page.evaluate(() => { location.hash = "#/"; }); // back to Learn before the table arrives
+  await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
+  release(); // the table finally arrives
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => location.hash)).toBe("#/");
+  await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
+  await expect(page.locator("h1", { hasText: "The camera check" })).toHaveCount(0);
+  expect(await page.title()).toBe("Learn · Sanket");
+  expect(errors).toEqual([]);
+});
+
 test("quiz and complete addresses work on their own, and unknown lessons say so", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

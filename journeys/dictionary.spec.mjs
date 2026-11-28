@@ -6,7 +6,13 @@ import { readFileSync, mkdirSync } from "node:fs";
 const signs = JSON.parse(readFileSync(new URL("../js/data/signs.json", import.meta.url), "utf8"));
 const lessons = JSON.parse(readFileSync(new URL("../js/data/lessons.json", import.meta.url), "utf8"));
 const results = JSON.parse(readFileSync(new URL("../js/data/results.json", import.meta.url), "utf8"));
-const cameraCount = signs.filter((s) => s.check === "camera").length;
+// The camera checks a sign only when it has recorded examples and a calibrated limit (js/app.js applyCameraReadiness).
+const readData = (f) => { try { return JSON.parse(readFileSync(new URL(`../js/data/${f}`, import.meta.url), "utf8")); } catch { return {}; } };
+const templates = readData("templates.json");
+const thresholds = readData("thresholds.json");
+const cameraIds = signs.filter((s) => s.check === "camera" && (templates[s.id] || []).length > 0
+  && typeof thresholds[s.id]?.got === "number" && typeof thresholds[s.id]?.close === "number").map((s) => s.id);
+const cameraCount = cameraIds.length;
 const withShots = !!process.env.SHOTS;
 
 // No retries: the reset flake came from the test server's queue of 5; tools/serve.py fixes it (queue 256).
@@ -141,7 +147,7 @@ test("You shows the streak and progress, and reset asks first", async ({ page },
   const day = new Date();
   const p = (n) => String(n).padStart(2, "0");
   const today = `${day.getFullYear()}-${p(day.getMonth() + 1)}-${p(day.getDate())}`;
-  const camId = signs.find((s) => s.check === "camera").id;
+  const camId = cameraIds[0] || "water";
   await page.addInitScript(([t, id]) => {
     if (!localStorage.getItem("sanket.v1")) {
       localStorage.setItem("sanket.v1", JSON.stringify({
@@ -155,7 +161,9 @@ test("You shows the streak and progress, and reset asks first", async ({ page },
   await expect(page.locator(".pill.streak")).toContainText("4");
   await expect(page.locator("[data-stat=learned]")).toHaveText(`3 of ${signs.length}`);
   await expect(page.locator("[data-stat=minutes]")).toHaveText("12 min");
-  await expect(page.locator("[data-stat=passed]")).toHaveText(`0 of ${cameraCount}`);
+  // A10: a camera "Close" is not "Got it", so nothing here is checked yet. With no camera signs the stat counts checked signs.
+  if (cameraCount) await expect(page.locator("[data-stat=passed]")).toHaveText(`0 of ${cameraCount}`);
+  else await expect(page.locator("[data-stat=shown]")).toHaveText(`0 of ${signs.length}`);
   await expect(page.getByText("Practise again")).toBeVisible();
   const row = page.locator(".card .list .item", { hasText: signs.find((s) => s.id === camId).word });
   await expect(row).toBeVisible();
@@ -180,12 +188,42 @@ test("You shows the streak and progress, and reset asks first", async ({ page },
   expect(errors).toEqual([]);
 });
 
+test("A4: with no recorded examples the app says the camera check is coming and shows no camera tag or camera button", async ({ page }) => {
+  const errors = track(page);
+  await page.route("**/js/data/templates.json*", (route) => route.fulfill({ contentType: "application/json", body: "{}" }));
+  await page.route("**/js/data/thresholds.json*", (route) => route.fulfill({ contentType: "application/json", body: "{}" }));
+  await page.goto("#/");
+  await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
+  await expect(page.getByText(/The camera check is coming/).first()).toBeAttached();
+  await expect(page.getByText(/The camera checks \d+ of/)).toHaveCount(0);
+  await expect(page.getByText(/camera check is coming: for now/i)).toBeVisible();
+  await page.goto("#/dictionary");
+  await expect(page.locator(".signcard")).toHaveCount(signs.length);
+  await expect(page.locator(".signcard .tag.teal")).toHaveCount(0);
+  await expect(page.locator(".signcard .tag", { hasText: "Watch only" })).toHaveCount(signs.length);
+  await page.goto("#/sign/water");
+  await expect(page.getByText("Try it on camera")).toHaveCount(0);
+  await expect(page.locator("[data-watch-only]")).toBeVisible();
+  await page.goto("#/lesson/l1/0");
+  await expect(page.getByText("Try it on camera")).toHaveCount(0);
+  await page.goto("#/you");
+  await expect(page.locator("[data-stat=passed]")).toHaveCount(0);
+  await page.goto("#/limits");
+  await expect(page.getByText(/Check \d+ of the/)).toHaveCount(0);
+  await expect(page.getByText(/Recorded examples are not ready yet/)).toBeVisible();
+  await page.goto("#/practice/water");
+  await expect(page.locator("h1").first()).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
 test("the camera check page explains the check and shows the test table with nothing invented", async ({ page }, testInfo) => {
   const errors = track(page);
   await page.goto("#/limits");
   await expect(page.locator("h1")).toHaveText("The camera check");
   await expect(page.getByText("No video, no photo and no hand points are sent anywhere")).toBeVisible();
-  await expect(page.getByText(`Check ${cameraCount} of the ${signs.length} signs`)).toBeVisible();
+  if (cameraCount) await expect(page.getByText(`Check ${cameraCount} of the ${signs.length} signs`)).toBeVisible();
+  else await expect(page.getByText(/Check \d+ of the/)).toHaveCount(0);
+  await expect(page.getByText(/3 people|three people/)).toHaveCount(0);
   await expect(page.getByText(/fast two-hand signs/)).toBeVisible();
   await expect(page.getByText(/Check letters/)).toBeVisible();
   await expect(page.getByText("See your face or body")).toBeVisible();

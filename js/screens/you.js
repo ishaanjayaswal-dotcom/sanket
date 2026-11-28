@@ -20,8 +20,10 @@ export function render(ctx) {
       text: 'Signs you get Close or Try again on in the camera check show up here.' });
 
   const body = `<div class="homecols"><div class="grid">
-      <div class="stats"><div class="stat"><span class="num" data-stat="learned">${p.learned.length} of ${data.total}</span><span>signs learned</span></div>
-        <div class="stat"><span class="num" data-stat="passed">${passed} of ${data.cameraCount}</span><span>camera checks passed</span></div>
+      <div class="stats"><div class="stat"><span class="num" data-stat="learned">${p.learned.length} of ${data.total}</span><span>signs covered</span></div>
+        ${data.cameraCount
+    ? `<div class="stat"><span class="num" data-stat="passed">${passed} of ${data.cameraCount}</span><span>camera checks passed</span></div>`
+    : `<div class="stat"><span class="num" data-stat="shown">${p.shown.filter((id) => data.byId[id]).length} of ${data.total}</span><span>signs checked</span></div>`}
         <div class="stat"><span class="num" data-stat="minutes">${minutes} min</span><span>this week</span></div></div>
       <section class="card"><div class="label">This week</div><div class="mt12">${week(days)}</div>
         <p class="muted small mt12" data-streak>${streak ? `${streak} ${streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet. Finish a lesson today to start one.'}</p></section>

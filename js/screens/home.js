@@ -29,7 +29,7 @@ export function render(ctx) {
         <p class="muted small">${plural(next.signs.length, 'new sign')} · about ${minutesFor(next)} minutes</p></div>
         <a class="btn pri only-desk" href="#/lesson/${next.id}/0">${started ? 'Continue' : 'Start'}${ic('arrow')}</a></section>
        <a class="btn pri block only-phone mt12" href="#/lesson/${next.id}/0">${started ? 'Continue' : 'Start'}${ic('arrow')}</a>`
-    : `<section class="card hero"><div style="flex:1"><div class="label">All lessons done</div><h2>You know all ${data.total} signs</h2>
+    : `<section class="card hero"><div style="flex:1"><div class="label">All lessons done</div><h2>You have been through all ${data.total} signs</h2>
         <p class="muted small">Watch them again any time in the Dictionary.</p></div><a class="btn quiet only-desk" href="#/dictionary">Dictionary${ic('arrow')}</a></section>
        <a class="btn quiet block only-phone mt12" href="#/dictionary">Dictionary${ic('arrow')}</a>`;
 
@@ -72,7 +72,7 @@ export function render(ctx) {
   const again = progress.toPractise().filter((r) => data.byId[r.id]).slice(0, 4);
   const practise = `<section class="card"><div class="label">Practise again</div>${again.length
     ? `<div class="list">${again.map((r) => signRow(data.byId[r.id], `#/sign/${r.id}`, bandTag(r.band))).join('')}</div>`
-    : `<p class="muted small mt8">Nothing yet. Signs the camera marks Close or Try again show up here.</p>`}</section>`;
+    : `<p class="muted small mt8">${data.cameraCount ? 'Nothing yet. Signs the camera marks Close or Try again show up here.' : 'Nothing yet. The camera check is coming: for now, watch each clip and copy it.'}</p>`}</section>`;
 
   const body = `<div class="homecols"><div>${hero}<div class="path mt24">${path}</div></div>
     <aside class="grid">${todayCard}${practise}
