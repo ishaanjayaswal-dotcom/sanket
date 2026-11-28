@@ -29,4 +29,7 @@ From the S7 audit (AUDIT.md at 4c590e9). Each one is a named limit until it is f
 | T2-4 | tester T2 | Record accepts five takes with 0% hands and offers the download | build_templates skips takes under its visibility gate; tell the recorder to redo low takes |
 | T2-5 | tester T2 | 5 of the 10 example sentences start on a "no sign for this word yet" card | polish: reorder or pick sentences that start with a known sign |
 | T2-8..12 | tester T2 | Nice items in docs/qa/T2.md | Nice never blocks |
+| D5 | audit r3 | Water's own clip read Close once in 9 laptop runs (.181 against got .170); held-out Water 6 Got, 1 Close | the narrower limit is what keeps reversed Water out; re-tune on the p1 to p3 recordings |
+| D6 | audit r3 | reader.test uses a fixed frame cadence, not real-camera timing; the cropped overlay test lacks a non-empty-arcs check | the camera-real journey covers live timing |
+| F4-No | F4 | No is watch only: a limit that keeps reversed No out read No's own clip Got only 1 of 4 | re-test with the p1 to p3 recordings |
 | A17 | audit | `#/%ZZ` crashes the router; the microphone has no note that the browser may send speech away for recognition | small; queued right after the Must fixes |
