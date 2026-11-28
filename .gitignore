@@ -4,3 +4,8 @@ playwright-report/
 .DS_Store
 eval/cache/
 clips/.src/
+
+# QA working files: kept on this machine, not published (the written reports docs/qa/T*.md are)
+docs/qa/scripts/
+docs/qa/shots-*/
+docs/PLAN.md

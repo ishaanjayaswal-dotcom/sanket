@@ -3,14 +3,12 @@
 //   (for f in h264/*.mp4; ffmpeg -i $f -vf fps=10 -q:v 4 frames/<name>/%03d.jpg). Video seeking in headless Chrome
 //   hangs, so the finder runs in IMAGE mode on stills. Output: eval/track-clips.json, one row per sign.
 // Usage (repo root): node eval/track_frames.mjs
-import { createRequire } from "node:module";
+import { chromium } from "@playwright/test";
 import { createServer } from "node:http";
 import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const require = createRequire(import.meta.url);
-const { chromium } = require("/Users/ishaanjayaswal/Data/lanes/qt-v2/usable-int/web/node_modules/playwright");
 const here = dirname(fileURLToPath(import.meta.url));
 const frames = join(here, "cache", "frames");
 const signs = readdirSync(frames).filter((d) => !d.startsWith(".")).sort();

@@ -1,9 +1,10 @@
-// Opens a deployed copy (default: the private tailnet copy) at phone and laptop width with Chrome's fake camera,
-// goes to each route, records one take on the record page, and prints page errors and sideways scroll.
-// Usage: node eval/check_live.mjs [base url]
+// Opens a deployed copy at phone and laptop width with Chrome's fake camera, goes to each route, records one take on
+// the record page, and prints page errors and sideways scroll.
+// Usage: node eval/check_live.mjs <base url>   (or set SANKET_LIVE_URL)
 import { chromium } from "@playwright/test";
 
-const base = process.argv[2] || "https://ishaan-mac.tail4b1265.ts.net:8462/sanket-app/";
+const base = process.argv[2] || process.env.SANKET_LIVE_URL;
+if (!base) { console.error("usage: node eval/check_live.mjs <base url of a deployed copy>"); process.exit(2); }
 const routes = ["#/", "#/lesson/l1", "#/practice/water", "#/record/water", "#/dictionary", "#/speak", "#/interpret", "#/you", "#/limits"];
 const browser = await chromium.launch({ channel: "chrome",
   args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
