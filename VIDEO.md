@@ -178,9 +178,10 @@ into the camera. In a laptop run at `b0725df`, all 8 own clips read "Got it" and
 it only if you run the journey first and read the table yourself. Be honest about Water: its own clip read "Close" once
 in 9 laptop runs (.181 against .170). The older "9 of 9" in `AUDIT-r2.md` was 9 signs at an older commit, so skip it.
 
-**Also say it:** the independent code audit is nearly clean, not clean. Round 3 (`AUDIT-r3.md`, at `cba83d3`) closed the
-backwards Water, the overlay and the "Close becomes a word" problems. Two more (the people count and the privacy line)
-were fixed at `b0725df`, and the check of that fix is pending.
+**Also say it:** the independent code audit ends with 0 open Must findings. Round 3 (`AUDIT-r3.md`, at `cba83d3`)
+closed the backwards Water, the overlay and the "Close becomes a word" problems. Two more (the people count and the
+privacy line) were fixed at `b0725df`, and the check of that fix (`AUDIT-A4C1.md`) closed both. Smaller gaps are
+listed in `FOLLOWUPS.md`; say that it is not tested on strangers yet.
 
 ---
 

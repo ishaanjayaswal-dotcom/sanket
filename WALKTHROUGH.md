@@ -293,9 +293,8 @@ From `FOLLOWUPS.md`, `AUDIT-r2.md` and `js/screens/limits.js`. Say these out lou
 - **B1, closed:** the hand overlay lands on the real hand in Practice and Interpret.
 - **B2, closed:** in Interpret a word is written only on a sure "Got it". A "Close", or a "Got it" with a runner-up, asks
   "Was it X?" or "Was it X or Y?" and waits for a tap (`js/engine/reader.js`, `decideRead`).
-- **A4 and C1, fixed, check pending:** the audit found the "people per sign" count wrong when signs have uneven
-  coverage, and the README privacy line too broad. Both were fixed at `b0725df`. The check of that fix
-  (`AUDIT-A4C1.md`) has not been run yet.
+- **A4 and C1, closed:** the audit found the "people per sign" count wrong when signs have uneven coverage, and the
+  README privacy line too broad. Both were fixed at `b0725df`, and the check of that fix (`AUDIT-A4C1.md`) closed both.
 
 **Smaller gaps** (`FOLLOWUPS.md`)
 

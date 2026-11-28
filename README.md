@@ -61,10 +61,10 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 - It does not read sentences or signs it was not shown.
 - A deaf ISL signer has not checked the app, the hand notes or the simple grammar rule yet.
 - It does not work offline.
-- The independent code audit is not clean yet. Round 3 (`AUDIT-r3.md`, at `cba83d3`) closed A1 (a backwards Water read
-  "Got it"), B1 (the hand overlay) and B2 (a "Close" became a word). It left A4 (the "people per sign" count) and C1 (the
-  privacy line) open. Both were fixed at `b0725df`; the check of that fix (`AUDIT-A4C1.md`) is pending, so they are
-  fixed, check pending. The full list of smaller gaps is in `FOLLOWUPS.md`.
+- The independent code audit has 0 open Must findings. Round 3 (`AUDIT-r3.md`, at `cba83d3`) closed A1 (a backwards
+  Water read "Got it"), B1 (the hand overlay) and B2 (a "Close" became a word). It left A4 (the "people per sign"
+  count) and C1 (the privacy line) open. Both were fixed at `b0725df`, and the check of that fix (`AUDIT-A4C1.md`)
+  closed both. The smaller gaps that do not block are listed in `FOLLOWUPS.md`.
 
 ## Privacy, in plain words
 
