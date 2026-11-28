@@ -1,6 +1,6 @@
 // Interpret journeys (S4): speak to sign, interpret with a camera, camera refused, face to face. Phone and laptop.
 import { test, expect } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const SHOTS = "docs/shots-interpret";
 mkdirSync(SHOTS, { recursive: true });
@@ -153,17 +153,18 @@ test("interpret: camera refused shows a clear state with a link to Speak", async
 
 test("interpret: a sure word, a close pair and the unsure question show with recorded examples", async ({ page }, testInfo) => {
   const errors = watch(page);
-  // two tiny recorded examples: flat open hand (water) and a fist-like hand (food)
-  const hand = (curl) => Array.from({ length: 21 }, (_, i) => [Math.sin(i) * 0.3, -i * 0.05 * (1 - curl * (i % 4 ? 0.5 : 0)), (i % 3) * 0.02]);
-  await page.route("**/js/data/templates.json", (r) => r.fulfill({ json: {
-    water: [{ person: "p1", frames: [hand(0)] }, { person: "p2", frames: [hand(0.01)] }],
-    food: [{ person: "p1", frames: [hand(0.9)] }, { person: "p2", frames: [hand(0.91)] }],
-  } }));
+  // The real shipped examples: the reader can read every camera sign that has examples and a calibrated limit.
+  const root = new URL("..", import.meta.url);
+  const read = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
+  const signs = read("js/data/signs.json"), templates = read("js/data/templates.json"), limits = read("js/data/thresholds.json");
+  const readable = signs.filter((s) => s.check === "camera" && templates[s.id] && limits[s.id]).length;
+  expect(readable).toBeGreaterThan(0);
   await page.goto("#/interpret");
-  await expect(page.getByText("It can read 2 signs so far")).toBeVisible();
-  // the card for each result comes from the same renderer; drive it through a fake detector via the page hook
+  await expect(page.getByText(`It can read ${readable} signs so far`)).toBeVisible();
+  // the card for each result comes from the same renderer, driven with fixed states (a live read needs real hands:
+  // journeys/camera-real.spec.mjs covers that path)
   const ok = await page.evaluate(async () => {
-    const m = await import("/js/screens/interpret.js");
+    const m = await import("./js/screens/interpret.js");
     const byId = { water: { word: "Water" }, food: { word: "Food" } };
     return {
       sure: m.readerBody({ phase: "running", ready: true, hands: true, words: ["water"], pending: null, unknown: false }, { byId }),
