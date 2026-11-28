@@ -1,0 +1,1394 @@
+{
+  "name": "Sanket live copy 4c590e9, T3 probe",
+  "probe_version": 5,
+  "origin": "https://ishaan-mac.tail4b1265.ts.net:8462",
+  "commit": null,
+  "served_commit": null,
+  "at": "2026-11-28T13:34:08.473Z",
+  "limits": {
+    "tapPhone": 44,
+    "tapDesktop": 24,
+    "fieldMaxWidth": 720,
+    "phoneInputFont": 16,
+    "minFont": 12,
+    "contrastMust": 3,
+    "contrastShould": 4.5,
+    "ellipsisPerScreen": 6,
+    "fontSizesPerScreen": 6,
+    "radiiPerApp": 5,
+    "buttonHeightsPerApp": 4,
+    "frameDriftPx": 2,
+    "cls": 0.1,
+    "lineChars": 90,
+    "nearEmptyLeaves": 6,
+    "focusStops": 8
+  },
+  "screens": [
+    "home",
+    "watch",
+    "quiz",
+    "complete",
+    "practice",
+    "dictionary",
+    "sign",
+    "you",
+    "limits",
+    "speak",
+    "interpret",
+    "facetoface"
+  ],
+  "viewports": [
+    "desktop",
+    "phone"
+  ],
+  "view_sizes": {
+    "desktop": [
+      1440,
+      900,
+      1
+    ],
+    "phone": [
+      390,
+      844,
+      2
+    ]
+  },
+  "modes": [
+    "light"
+  ],
+  "ok": false,
+  "counts": {
+    "pages": 24,
+    "must": 1,
+    "should": 18,
+    "allowed": 0
+  },
+  "pages": [
+    {
+      "key": "home-desktop-light",
+      "screen": "home",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/",
+      "shot": "home-desktop-light.png",
+      "sha256": "7e995a2d6e9b02bd0d9b1d54a2fcdc7591f5faad20adf0c51c83cad182875179",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "Learn"
+      },
+      "fontSizes": {
+        "12": 5,
+        "13": 8,
+        "14": 5,
+        "15": 5,
+        "16": 1,
+        "17": 2,
+        "18": 1,
+        "20": 1,
+        "22": 3,
+        "24": 2,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 12,
+        "Inter": 22
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {},
+      "leaves": 34,
+      "mainLeaves": 25,
+      "cls": 0.001
+    },
+    {
+      "key": "watch-desktop-light",
+      "screen": "watch",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/0",
+      "shot": "watch-desktop-light.png",
+      "sha256": "3b5d681dfd70fd0384b14b883240f6db5ba70095df8644818c6c6182f45f4d3f",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 776,
+        "top": 218,
+        "size": "44px",
+        "text": "Hello"
+      },
+      "fontSizes": {
+        "12": 4,
+        "13": 5,
+        "14": 2,
+        "16": 6,
+        "22": 1,
+        "44": 1
+      },
+      "fontFamilies": {
+        "Inter": 15,
+        "Baloo 2": 4
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 2
+      },
+      "leaves": 19,
+      "mainLeaves": 19,
+      "cls": 0
+    },
+    {
+      "key": "quiz-desktop-light",
+      "screen": "quiz",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/5",
+      "shot": "quiz-desktop-light.png",
+      "sha256": "7207079235d961e3b856449f2f53ce82dbd09f42cf931d1be1f2e03aa276df7c",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 776,
+        "top": 218,
+        "size": "32px",
+        "text": "Which sign is this?"
+      },
+      "fontSizes": {
+        "12": 2,
+        "14": 6,
+        "15": 1,
+        "16": 1,
+        "17": 4,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Inter": 9,
+        "Baloo 2": 6
+      },
+      "radii": {
+        "16px": 4
+      },
+      "buttonHeights": {
+        "44": 2,
+        "76": 4
+      },
+      "leaves": 15,
+      "mainLeaves": 15,
+      "cls": 0
+    },
+    {
+      "key": "complete-desktop-light",
+      "screen": "complete",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/10",
+      "shot": "complete-desktop-light.png",
+      "sha256": "a31bb1b8fea2abc9aafbc77965689a14818d943eb91a80af061624462461d0b7",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 440,
+        "top": 319,
+        "size": "44px",
+        "text": "Lesson done"
+      },
+      "fontSizes": {
+        "12": 8,
+        "13": 3,
+        "14": 1,
+        "16": 2,
+        "17": 1,
+        "18": 1,
+        "30": 3,
+        "44": 1
+      },
+      "fontFamilies": {
+        "Inter": 13,
+        "Baloo 2": 7
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 20,
+      "mainLeaves": 20,
+      "cls": 0.001
+    },
+    {
+      "key": "practice-desktop-light",
+      "screen": "practice",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/practice/hello",
+      "shot": "practice-desktop-light.png",
+      "sha256": "e5b52f5788e06ba2d6394c49bab8d5ad3ba9b9d42635a470c639949ecbd2cee4",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": null,
+      "fontSizes": {
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "16": 1,
+        "22": 1
+      },
+      "fontFamilies": {
+        "Inter": 3,
+        "Baloo 2": 2
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 5,
+      "mainLeaves": 5,
+      "cls": 0
+    },
+    {
+      "key": "dictionary-desktop-light",
+      "screen": "dictionary",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/dictionary",
+      "shot": "dictionary-desktop-light.png",
+      "sha256": "557bb1a9e573a667847c067250706f8e7cf64aace05c462ab19574616e6d50ba",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "Dictionary"
+      },
+      "fontSizes": {
+        "12": 31,
+        "13": 2,
+        "14": 7,
+        "15": 34,
+        "16": 5,
+        "17": 30,
+        "24": 1,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 68,
+        "Inter": 43
+      },
+      "radii": {
+        "12px": 4,
+        "16px": 30
+      },
+      "buttonHeights": {
+        "36": 6
+      },
+      "leaves": 111,
+      "mainLeaves": 102,
+      "cls": 0.001
+    },
+    {
+      "key": "sign-desktop-light",
+      "screen": "sign",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/sign/water",
+      "shot": "sign-desktop-light.png",
+      "sha256": "69a53c891a0f1a2fc1e20e14abc500716b1ed3852e2cb4b4d76b42880a686412",
+      "frame": false,
+      "frame_why": "a detail page opened from a list, with a back button before the title",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "Water"
+      },
+      "fontSizes": {
+        "12": 3,
+        "13": 7,
+        "14": 2,
+        "15": 11,
+        "16": 5,
+        "24": 1,
+        "26": 1,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 6,
+        "Inter": 25
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {
+        "44": 2
+      },
+      "leaves": 31,
+      "mainLeaves": 22,
+      "cls": 0
+    },
+    {
+      "key": "you-desktop-light",
+      "screen": "you",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/you",
+      "shot": "you-desktop-light.png",
+      "sha256": "731cc64d08b5a72b89468b7d956746bb9d66d1655b9c926b5c96efb4532a14cc",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "You"
+      },
+      "fontSizes": {
+        "12": 11,
+        "13": 8,
+        "14": 5,
+        "15": 5,
+        "16": 2,
+        "22": 1,
+        "24": 1,
+        "30": 3,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 10,
+        "Inter": 27
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {
+        "40": 1
+      },
+      "leaves": 37,
+      "mainLeaves": 28,
+      "cls": 0.001
+    },
+    {
+      "key": "limits-desktop-light",
+      "screen": "limits",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/limits",
+      "shot": "limits-desktop-light.png",
+      "sha256": "bcfb0230d2f3c656a6249a610adb39d59f9fd683840a3f907ddeb02353005776",
+      "frame": false,
+      "frame_why": "a detail page opened from a list, with a back button before the title",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "The camera check"
+      },
+      "fontSizes": {
+        "12": 15,
+        "13": 15,
+        "14": 29,
+        "15": 6,
+        "17": 4,
+        "24": 1,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 8,
+        "Inter": 63
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {},
+      "leaves": 71,
+      "mainLeaves": 62,
+      "cls": 0
+    },
+    {
+      "key": "speak-desktop-light",
+      "screen": "speak",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/speak",
+      "shot": "speak-desktop-light.png",
+      "sha256": "44170e768aad19698501bfa81a95bc5eb74518d371dbc323b1cb70864e90097f",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "Interpret"
+      },
+      "fontSizes": {
+        "12": 4,
+        "13": 5,
+        "14": 15,
+        "15": 5,
+        "22": 1,
+        "24": 1,
+        "28": 1,
+        "32": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 7,
+        "Inter": 26
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {
+        "36": 10,
+        "40": 4,
+        "44": 1
+      },
+      "leaves": 33,
+      "mainLeaves": 24,
+      "cls": 0
+    },
+    {
+      "key": "interpret-desktop-light",
+      "screen": "interpret",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/interpret",
+      "shot": "interpret-desktop-light.png",
+      "sha256": "191cf4ee9011a8363b6669378eb526da9781289479d7d6dd7f5b534a7541621e",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": {
+        "left": 320,
+        "top": 42,
+        "size": "32px",
+        "text": "Interpret"
+      },
+      "fontSizes": {
+        "12": 5,
+        "13": 5,
+        "14": 7,
+        "15": 6,
+        "20": 1,
+        "22": 1,
+        "24": 1,
+        "32": 1,
+        "34": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 9,
+        "Inter": 19
+      },
+      "radii": {
+        "12px": 4
+      },
+      "buttonHeights": {
+        "40": 3,
+        "75": 2,
+        "76": 1
+      },
+      "leaves": 28,
+      "mainLeaves": 19,
+      "cls": 0.003
+    },
+    {
+      "key": "facetoface-desktop-light",
+      "screen": "facetoface",
+      "view": "desktop",
+      "mode": "light",
+      "url": "/sanket-app/#/facetoface",
+      "shot": "facetoface-desktop-light.png",
+      "sha256": "d6a06b3f5675fce2681b87315a83d4223d30c87e95626340e2b490690498c379",
+      "frame": false,
+      "frame_why": "a two-person full-screen view with no page title row",
+      "served_commit": null,
+      "layout": [
+        1440,
+        900
+      ],
+      "title": null,
+      "fontSizes": {
+        "12": 2,
+        "13": 3,
+        "14": 4,
+        "15": 2,
+        "20": 1,
+        "22": 1,
+        "34": 1
+      },
+      "fontFamilies": {
+        "Inter": 8,
+        "Baloo 2": 6
+      },
+      "radii": {},
+      "buttonHeights": {
+        "40": 2,
+        "44": 2
+      },
+      "leaves": 14,
+      "mainLeaves": 14,
+      "cls": 0
+    },
+    {
+      "key": "home-phone-light",
+      "screen": "home",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/",
+      "shot": "home-phone-light.png",
+      "sha256": "34bf7617b2fc7c372139623a04669a25498a310d105af8659255d0c12cbdf3a2",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 20,
+        "size": "28px",
+        "text": "Learn"
+      },
+      "fontSizes": {
+        "12": 8,
+        "13": 6,
+        "14": 4,
+        "16": 2,
+        "17": 2,
+        "18": 1,
+        "20": 1,
+        "22": 3,
+        "24": 1,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 10,
+        "Inter": 19
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 29,
+      "mainLeaves": 25,
+      "cls": 0
+    },
+    {
+      "key": "watch-phone-light",
+      "screen": "watch",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/0",
+      "shot": "watch-phone-light.png",
+      "sha256": "a6dfd0d1bdd601d81a5cc050f66a13cfe43a032dfa0f131e922b13805bd59bf7",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 374,
+        "size": "36px",
+        "text": "Hello"
+      },
+      "fontSizes": {
+        "12": 4,
+        "13": 5,
+        "14": 2,
+        "16": 6,
+        "19": 1,
+        "36": 1
+      },
+      "fontFamilies": {
+        "Inter": 15,
+        "Baloo 2": 4
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 2
+      },
+      "leaves": 19,
+      "mainLeaves": 19,
+      "cls": 0
+    },
+    {
+      "key": "quiz-phone-light",
+      "screen": "quiz",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/5",
+      "shot": "quiz-phone-light.png",
+      "sha256": "ab60dc352c28f4e4e1f3e9065b08c7f8456b36b725049f82a9975530a67296d8",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 374,
+        "size": "28px",
+        "text": "Which sign is this?"
+      },
+      "fontSizes": {
+        "12": 2,
+        "14": 6,
+        "16": 6,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Inter": 9,
+        "Baloo 2": 6
+      },
+      "radii": {
+        "16px": 4
+      },
+      "buttonHeights": {
+        "44": 2,
+        "72": 4
+      },
+      "leaves": 15,
+      "mainLeaves": 15,
+      "cls": 0
+    },
+    {
+      "key": "complete-phone-light",
+      "screen": "complete",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/lesson/l1/10",
+      "shot": "complete-phone-light.png",
+      "sha256": "e9f236f0406ffae8581af9d5f1233779917d6219a0f397d722e62c85f25162e4",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 226,
+        "size": "36px",
+        "text": "Lesson done"
+      },
+      "fontSizes": {
+        "12": 8,
+        "13": 3,
+        "14": 1,
+        "16": 2,
+        "17": 1,
+        "18": 1,
+        "22": 3,
+        "36": 1
+      },
+      "fontFamilies": {
+        "Inter": 13,
+        "Baloo 2": 7
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 20,
+      "mainLeaves": 20,
+      "cls": 0
+    },
+    {
+      "key": "practice-phone-light",
+      "screen": "practice",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/practice/hello",
+      "shot": "practice-phone-light.png",
+      "sha256": "4fb14eed010ec6e332c9294566cf1026672ea7094489f32613cfcfce22fee343",
+      "frame": false,
+      "frame_why": "a lesson is a full-screen focus view with a progress bar and a close button, no page title row",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": null,
+      "fontSizes": {
+        "13": 1,
+        "14": 1,
+        "16": 2,
+        "22": 1
+      },
+      "fontFamilies": {
+        "Inter": 3,
+        "Baloo 2": 2
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 5,
+      "mainLeaves": 5,
+      "cls": 0
+    },
+    {
+      "key": "dictionary-phone-light",
+      "screen": "dictionary",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/dictionary",
+      "shot": "dictionary-phone-light.png",
+      "sha256": "0bb401b756bf039b8c86eee29cbed1440bd5cdb83b328950927c6c2df0b236a6",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 20,
+        "size": "28px",
+        "text": "Dictionary"
+      },
+      "fontSizes": {
+        "12": 34,
+        "14": 6,
+        "16": 35,
+        "17": 30,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 66,
+        "Inter": 40
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 6
+      },
+      "leaves": 106,
+      "mainLeaves": 102,
+      "cls": 0
+    },
+    {
+      "key": "sign-phone-light",
+      "screen": "sign",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/sign/water",
+      "shot": "sign-phone-light.png",
+      "sha256": "749c08d496eac36a46675d90e1f8d69f2bd3572c2ab09507a0c38527d4fad9c4",
+      "frame": false,
+      "frame_why": "a detail page opened from a list, with a back button before the title",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 72,
+        "top": 20,
+        "size": "28px",
+        "text": "Water"
+      },
+      "fontSizes": {
+        "12": 6,
+        "13": 5,
+        "14": 1,
+        "15": 7,
+        "16": 5,
+        "26": 1,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 4,
+        "Inter": 22
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 2
+      },
+      "leaves": 26,
+      "mainLeaves": 22,
+      "cls": 0
+    },
+    {
+      "key": "you-phone-light",
+      "screen": "you",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/you",
+      "shot": "you-phone-light.png",
+      "sha256": "d07aaeecb42fe7ea45bb3295fd813b2ab1019cba211a7aa1b58ef00ff54211fe",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 20,
+        "size": "28px",
+        "text": "You"
+      },
+      "fontSizes": {
+        "12": 14,
+        "13": 6,
+        "14": 4,
+        "16": 3,
+        "22": 4,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 8,
+        "Inter": 24
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 1
+      },
+      "leaves": 32,
+      "mainLeaves": 28,
+      "cls": 0
+    },
+    {
+      "key": "limits-phone-light",
+      "screen": "limits",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/limits",
+      "shot": "limits-phone-light.png",
+      "sha256": "b546c2fb26808b6c655b80c971d7b2800241fb201078dde202af7699c5dbfacc",
+      "frame": false,
+      "frame_why": "a detail page opened from a list, with a back button before the title",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 72,
+        "top": 20,
+        "size": "28px",
+        "text": "The camera check"
+      },
+      "fontSizes": {
+        "12": 18,
+        "13": 13,
+        "14": 28,
+        "16": 2,
+        "17": 4,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 6,
+        "Inter": 60
+      },
+      "radii": {},
+      "buttonHeights": {},
+      "leaves": 66,
+      "mainLeaves": 62,
+      "cls": 0
+    },
+    {
+      "key": "speak-phone-light",
+      "screen": "speak",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/speak",
+      "shot": "speak-phone-light.png",
+      "sha256": "2f17e62a3bef476ee5325fc297dc943df59dd3e73f84235233ff39bf0672b991",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 20,
+        "size": "28px",
+        "text": "Interpret"
+      },
+      "fontSizes": {
+        "12": 7,
+        "13": 3,
+        "14": 14,
+        "16": 1,
+        "22": 1,
+        "24": 1,
+        "28": 1
+      },
+      "fontFamilies": {
+        "Baloo 2": 5,
+        "Inter": 23
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 15
+      },
+      "leaves": 28,
+      "mainLeaves": 24,
+      "cls": 0
+    },
+    {
+      "key": "interpret-phone-light",
+      "screen": "interpret",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/interpret",
+      "shot": "interpret-phone-light.png",
+      "sha256": "c9439721b13b3f18a06408ab93e5c45860b9d3b2c8524055bc0c3feab9ef77bc",
+      "frame": true,
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": {
+        "left": 16,
+        "top": 20,
+        "size": "28px",
+        "text": "Interpret"
+      },
+      "fontSizes": {
+        "12": 8,
+        "13": 4,
+        "14": 5,
+        "16": 2,
+        "20": 1,
+        "22": 1,
+        "28": 2
+      },
+      "fontFamilies": {
+        "Baloo 2": 7,
+        "Inter": 16
+      },
+      "radii": {},
+      "buttonHeights": {
+        "44": 3,
+        "75": 2,
+        "76": 1
+      },
+      "leaves": 23,
+      "mainLeaves": 19,
+      "cls": 0
+    },
+    {
+      "key": "facetoface-phone-light",
+      "screen": "facetoface",
+      "view": "phone",
+      "mode": "light",
+      "url": "/sanket-app/#/facetoface",
+      "shot": "facetoface-phone-light.png",
+      "sha256": "9344d7bb537989d51b70d8e869c908fb6ec80591413ca69be74661b9d6446eaa",
+      "frame": false,
+      "frame_why": "a two-person full-screen view with no page title row",
+      "served_commit": null,
+      "layout": [
+        390,
+        844
+      ],
+      "title": null,
+      "fontSizes": {
+        "12": 2,
+        "13": 4,
+        "14": 1,
+        "15": 1,
+        "16": 2,
+        "22": 1,
+        "26": 1
+      },
+      "fontFamilies": {
+        "Inter": 7,
+        "Baloo 2": 5
+      },
+      "radii": {},
+      "buttonHeights": {
+        "36": 1,
+        "44": 3
+      },
+      "leaves": 12,
+      "mainLeaves": 12,
+      "cls": 0
+    }
+  ],
+  "findings": [
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "home",
+      "view": "desktop",
+      "mode": "light",
+      "count": 11,
+      "samples": [
+        "12px x5",
+        "13px x8",
+        "14px x5",
+        "15px x5",
+        "16px x1",
+        "17px x2",
+        "18px x1",
+        "20px x1",
+        "22px x3",
+        "24px x2",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "complete",
+      "view": "desktop",
+      "mode": "light",
+      "count": 8,
+      "samples": [
+        "12px x8",
+        "13px x3",
+        "14px x1",
+        "16px x2",
+        "17px x1",
+        "18px x1",
+        "30px x3",
+        "44px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "near-empty",
+      "level": "should",
+      "screen": "practice",
+      "view": "desktop",
+      "mode": "light",
+      "count": 5,
+      "samples": [],
+      "note": "only 5 pieces of text in the main area: a blank page needs a real empty state or real content"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "dictionary",
+      "view": "desktop",
+      "mode": "light",
+      "count": 8,
+      "samples": [
+        "12px x31",
+        "13px x2",
+        "14px x7",
+        "15px x34",
+        "16px x5",
+        "17px x30",
+        "24px x1",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "sign",
+      "view": "desktop",
+      "mode": "light",
+      "count": 8,
+      "samples": [
+        "12px x3",
+        "13px x7",
+        "14px x2",
+        "15px x11",
+        "16px x5",
+        "24px x1",
+        "26px x1",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "you",
+      "view": "desktop",
+      "mode": "light",
+      "count": 9,
+      "samples": [
+        "12px x11",
+        "13px x8",
+        "14px x5",
+        "15px x5",
+        "16px x2",
+        "22px x1",
+        "24px x1",
+        "30px x3",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "long-line",
+      "level": "should",
+      "screen": "limits",
+      "view": "desktop",
+      "mode": "light",
+      "count": 3,
+      "samples": [
+        "135 chars wide \"The camera sees your hands as \"",
+        "135 chars wide \"Every sign clip is from the In\"",
+        "156 chars wide \"Hand points are found with Med\""
+      ],
+      "note": "lines longer than about 90 characters"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "limits",
+      "view": "desktop",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x15",
+        "13px x15",
+        "14px x29",
+        "15px x6",
+        "17px x4",
+        "24px x1",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "speak",
+      "view": "desktop",
+      "mode": "light",
+      "count": 8,
+      "samples": [
+        "12px x4",
+        "13px x5",
+        "14px x15",
+        "15px x5",
+        "22px x1",
+        "24px x1",
+        "28px x1",
+        "32px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "interpret",
+      "view": "desktop",
+      "mode": "light",
+      "count": 9,
+      "samples": [
+        "12px x5",
+        "13px x5",
+        "14px x7",
+        "15px x6",
+        "20px x1",
+        "22px x1",
+        "24px x1",
+        "32px x1",
+        "34px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "facetoface",
+      "view": "desktop",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x2",
+        "13px x3",
+        "14px x4",
+        "15px x2",
+        "20px x1",
+        "22px x1",
+        "34px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "home",
+      "view": "phone",
+      "mode": "light",
+      "count": 10,
+      "samples": [
+        "12px x8",
+        "13px x6",
+        "14px x4",
+        "16px x2",
+        "17px x2",
+        "18px x1",
+        "20px x1",
+        "22px x3",
+        "24px x1",
+        "28px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "complete",
+      "view": "phone",
+      "mode": "light",
+      "count": 8,
+      "samples": [
+        "12px x8",
+        "13px x3",
+        "14px x1",
+        "16px x2",
+        "17px x1",
+        "18px x1",
+        "22px x3",
+        "36px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "near-empty",
+      "level": "should",
+      "screen": "practice",
+      "view": "phone",
+      "mode": "light",
+      "count": 5,
+      "samples": [],
+      "note": "only 5 pieces of text in the main area: a blank page needs a real empty state or real content"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "sign",
+      "view": "phone",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x6",
+        "13px x5",
+        "14px x1",
+        "15px x7",
+        "16px x5",
+        "26px x1",
+        "28px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "speak",
+      "view": "phone",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x7",
+        "13px x3",
+        "14px x14",
+        "16px x1",
+        "22px x1",
+        "24px x1",
+        "28px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "interpret",
+      "view": "phone",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x8",
+        "13px x4",
+        "14px x5",
+        "16px x2",
+        "20px x1",
+        "22px x1",
+        "28px x2"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    },
+    {
+      "rule": "tap-target",
+      "level": "must",
+      "screen": "facetoface",
+      "view": "phone",
+      "mode": "light",
+      "count": 1,
+      "samples": [
+        "157x36 \"Try again\" button"
+      ],
+      "note": "smaller than 44px on its short side"
+    },
+    {
+      "rule": "type-scale",
+      "level": "should",
+      "screen": "facetoface",
+      "view": "phone",
+      "mode": "light",
+      "count": 7,
+      "samples": [
+        "12px x2",
+        "13px x4",
+        "14px x1",
+        "15px x1",
+        "16px x2",
+        "22px x1",
+        "26px x1"
+      ],
+      "note": "more than 6 text sizes on one screen"
+    }
+  ]
+}
