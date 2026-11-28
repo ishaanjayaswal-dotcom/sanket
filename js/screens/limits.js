@@ -43,7 +43,7 @@ export async function render(ctx) {
       <div class="step"><span class="n">3</span><b>Compares with examples</b><p>${esc(examplesText(ctx.data))}</p></div>
       <div class="step"><span class="n">4</span><b>Answers in 3 bands</b><p>Got it, Close with one tip, or Try again.</p></div></div>
     <section class="card mt16"><div class="label">What stays on your device</div>
-      <p class="mt8">The camera sees your hands as points, not as a picture. The points are worked out in your browser on this device. No video, no photo and no hand points are sent anywhere. Your progress is saved on this device only.</p></section>
+      <p class="mt8">The camera sees your hands as points, not as a picture. The points are worked out in your browser on this device. No video, no photo and no hand points are sent anywhere. Your progress is saved on this device only. To work, the app downloads its fonts and the hand finder (about 10 MB) from Google and jsDelivr; nothing goes back to them, and the hand finder's own usage report to Google is blocked.</p></section>
     <div class="yn mt16"><section class="card"><div class="label">It can</div><ul>${can.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
       <section class="card"><div class="label">It cannot yet</div><ul><li>See your face or body, which are part of a sign</li><li>Follow fast two-hand signs, where the hands touch or cross</li><li>Check letters, because there are no letter clips</li><li>Read sentences or signs it was not shown</li><li>Replace a human interpreter</li></ul></section></div>
     <section class="card mt16"><div class="label">Our tests</div>${table}

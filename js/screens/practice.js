@@ -81,7 +81,7 @@ export function drawHands(canvas, video, list, colour = HAND_COLOUR.live) {
 /** The words for a camera that would not open. code: camera-denied | camera-missing | camera-failed | model-failed */
 export function cameraProblem(code) {
   if (code === 'camera-denied') {
-    return { title: 'The camera is blocked', text: 'Allow the camera for this page in your browser (the lock or camera icon next to the address), then press Try again. Nothing is recorded or sent anywhere.' };
+    return { title: 'The camera is blocked', text: 'Allow the camera for this page in your browser (the lock or camera icon next to the address), then press Try again. No video is recorded, and nothing from your camera is sent anywhere.' };
   }
   if (code === 'camera-missing') {
     return { title: 'No camera found', text: 'This device has no camera we can use. You can still learn this sign from the clip.' };

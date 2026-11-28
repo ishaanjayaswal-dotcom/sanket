@@ -41,11 +41,30 @@ function fail(code, message, cause) {
   return e;
 }
 
+// MediaPipe tasks-vision 1.2.3 posts usage statistics (task name, timings) to Google every 60 s through fetch, with
+// no option to turn it off (class Nh / xh in vision_bundle.mjs). Sanket promises that nothing about the learner
+// leaves the device, so that one address is answered locally with an empty 204 and never reaches the network.
+const BLOCKED_HOSTS = ['odml.pa.googleapis.com'];
+let fetchGuarded = false;
+export function guardFetch(win = globalThis) {
+  if (fetchGuarded || typeof win.fetch !== 'function') return;
+  const real = win.fetch.bind(win);
+  win.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+    try {
+      if (BLOCKED_HOSTS.includes(new URL(url, 'https://x/').hostname)) return Promise.resolve(new Response(null, { status: 204 }));
+    } catch { /* not a URL: let it through */ }
+    return real(input, init);
+  };
+  fetchGuarded = true;
+}
+
 async function load() {
   if (landmarker) return landmarker;
   if (loading) return loading;
   loading = (async () => {
     try {
+      guardFetch();
       const vision = await import(/* @vite-ignore */ config.bundleUrl);
       const files = await vision.FilesetResolver.forVisionTasks(config.wasmUrl);
       let lastError = null;
