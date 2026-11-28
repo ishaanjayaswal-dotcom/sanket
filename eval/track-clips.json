@@ -1,0 +1,187 @@
+{
+ "measured": "2026-11-28T12:41:24.106Z",
+ "method": "MediaPipe tasks-vision 1.2.3 HandLandmarker float16, CPU, IMAGE mode, numHands 2, stills at 10 fps",
+ "rows": [
+  {
+   "id": "10_Ten",
+   "frames": 30,
+   "any": 0.6,
+   "two": 0
+  },
+  {
+   "id": "1_One",
+   "frames": 32,
+   "any": 0.344,
+   "two": 0
+  },
+  {
+   "id": "2_Two",
+   "frames": 21,
+   "any": 0.619,
+   "two": 0.286
+  },
+  {
+   "id": "3_Three",
+   "frames": 36,
+   "any": 0.417,
+   "two": 0.028
+  },
+  {
+   "id": "4_Four",
+   "frames": 44,
+   "any": 0.523,
+   "two": 0
+  },
+  {
+   "id": "5_Five",
+   "frames": 40,
+   "any": 0.475,
+   "two": 0
+  },
+  {
+   "id": "6_Six",
+   "frames": 32,
+   "any": 0.5,
+   "two": 0
+  },
+  {
+   "id": "7_Seven",
+   "frames": 32,
+   "any": 0.563,
+   "two": 0
+  },
+  {
+   "id": "8_Eight",
+   "frames": 38,
+   "any": 0.526,
+   "two": 0.026
+  },
+  {
+   "id": "9_Nine",
+   "frames": 38,
+   "any": 0.579,
+   "two": 0.026
+  },
+  {
+   "id": "Bad",
+   "frames": 26,
+   "any": 0.538,
+   "two": 0.038
+  },
+  {
+   "id": "Father",
+   "frames": 50,
+   "any": 0.36,
+   "two": 0
+  },
+  {
+   "id": "Food",
+   "frames": 32,
+   "any": 0.469,
+   "two": 0
+  },
+  {
+   "id": "Friend",
+   "frames": 45,
+   "any": 0.378,
+   "two": 0.022
+  },
+  {
+   "id": "Good",
+   "frames": 34,
+   "any": 0.559,
+   "two": 0
+  },
+  {
+   "id": "Hello",
+   "frames": 30,
+   "any": 0.433,
+   "two": 0
+  },
+  {
+   "id": "Help",
+   "frames": 34,
+   "any": 0.412,
+   "two": 0.265
+  },
+  {
+   "id": "How_(Explanation)",
+   "frames": 190,
+   "any": 0.953,
+   "two": 0.847
+  },
+  {
+   "id": "Mother",
+   "frames": 28,
+   "any": 0.643,
+   "two": 0
+  },
+  {
+   "id": "Name",
+   "frames": 34,
+   "any": 0.618,
+   "two": 0.5
+  },
+  {
+   "id": "No",
+   "frames": 31,
+   "any": 0.548,
+   "two": 0
+  },
+  {
+   "id": "Please",
+   "frames": 39,
+   "any": 0.615,
+   "two": 0
+  },
+  {
+   "id": "School",
+   "frames": 26,
+   "any": 0.577,
+   "two": 0.5
+  },
+  {
+   "id": "Sorry",
+   "frames": 34,
+   "any": 0.559,
+   "two": 0.235
+  },
+  {
+   "id": "Teacher",
+   "frames": 43,
+   "any": 0.419,
+   "two": 0.326
+  },
+  {
+   "id": "Thank_You",
+   "frames": 27,
+   "any": 0.481,
+   "two": 0
+  },
+  {
+   "id": "Water",
+   "frames": 32,
+   "any": 0.406,
+   "two": 0
+  },
+  {
+   "id": "What",
+   "frames": 26,
+   "any": 0.385,
+   "two": 0
+  },
+  {
+   "id": "Where",
+   "frames": 24,
+   "any": 0.667,
+   "two": 0.458
+  },
+  {
+   "id": "Yes",
+   "frames": 34,
+   "any": 0.5,
+   "two": 0.029
+  }
+ ],
+ "errors": []
+}
