@@ -1,1 +1,50 @@
-/* Lane interpret (S4): its own screens only. */
+/* Lane interpret (S4): its own screens only (speak, interpret, face to face). */
+.cam .camvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#15191c}
+.cam .camhands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam .ctop{z-index:2;flex-wrap:wrap}
+.camstate{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:56px 20px 20px;background:rgba(21,25,28,.94);color:#fff}
+.camstate[hidden]{display:none}
+.camstate .k{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-grid;place-items:center;margin-bottom:8px}
+.camstate h2{font-size:20px;font-weight:700;margin:0 0 6px}
+.camstate p{font-size:14px;color:rgba(255,255,255,.8);max-width:36ch;margin:0 auto 14px}
+.camstate .btn.quiet{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.cam.tall{aspect-ratio:4/3}
+.big{cursor:pointer}
+.sidebtn{cursor:pointer}
+.notice{border-radius:var(--r12);background:var(--gold-soft);color:var(--gold-ink);padding:12px 14px;font-weight:600;font-size:15px}
+.textcard{display:grid;place-items:center;text-align:center;background:var(--sunk)}
+.textcard .tc{display:grid;gap:8px;padding:24px;justify-items:center}
+.textcard .tc b{font-family:var(--head);font-size:44px;font-weight:700;letter-spacing:.02em;border:2px dashed var(--line2);border-radius:var(--r16);padding:10px 24px;background:var(--surface)}
+.textcard .tc span{color:var(--ink2);font-size:15px}
+.vbtn[disabled]{opacity:.4;cursor:default}
+.gl{cursor:pointer}
+.typed:empty{display:none}
+.ffread .caption{font-size:34px}
+.ffread{min-height:96px}
+.field .iconbtn{flex:none}
+/* face to face: flip swaps which half sits on top (phone) or on the left (laptop) */
+.split{overflow:hidden}
+.nearcols .cam .ctop{flex-direction:column;align-items:flex-start}
+.split .mid{order:2}
+.split .far{order:1}
+.split .near{order:3}
+.split.swap .far{order:3}
+.split.swap .near{order:1}
+@media (max-width:700px){
+  .split.swap .far{transform:none}
+  .split.swap .near{transform:rotate(180deg)}
+  .textcard .tc b{font-size:30px;padding:8px 16px}
+  .camstate{padding-top:64px}
+  .camstate p{font-size:13px}
+  .ffread .caption{font-size:26px}
+  .nearcols .vctl{left:8px;right:8px;bottom:8px;gap:6px}
+  .nearcols .vctl .vbtn{height:36px}
+  .nearcols .vctl .vbtn.round{width:36px}
+  .nearcols .vctl [data-slow]{font-size:0;gap:0;width:36px;padding:0;justify-content:center}
+  .nearcols .vcap{top:8px;left:8px;max-width:calc(100% - 16px);white-space:normal}
+  .nearcols .camstate{padding:44px 8px 8px}
+  .nearcols .camstate h2{font-size:15px}
+  .nearcols .camstate p{display:none}
+  .nearcols .camstate .btn{height:36px;padding:0 10px;font-size:13px}
+  .nearcols .camstate .btn.quiet{display:none}
+}
