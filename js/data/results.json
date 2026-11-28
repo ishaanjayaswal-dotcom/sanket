@@ -1,0 +1,15 @@
+{
+  "measured": null,
+  "note": "Every result stays null until a real run fills it in. Nothing here is typed by hand: the S6 and S7 runs write the numbers.",
+  "rows": [
+    { "id": "stranger", "test": "A person the app never saw signs the camera signs 5 times each", "target": "48 of 60 or more", "result": null },
+    { "id": "same-person", "test": "A person who recorded examples signs the camera signs 5 times each", "target": "54 of 60 or more", "result": null },
+    { "id": "wrong-sign", "test": "The wrong sign on purpose, 24 tries", "target": "2 or fewer marked Got it", "result": null },
+    { "id": "no-hands", "test": "Hands out of view, or a dark room, 10 tries", "target": "\"I can't see your hands\" 10 of 10, \"Try again\" 0", "result": null },
+    { "id": "speak-to-sign", "test": "Speak to sign: 10 test sentences", "target": "10 of 10 play the right clips in order", "result": null },
+    { "id": "speed", "test": "Speed on a phone", "target": "15 frames a second or more", "result": null },
+    { "id": "first-load", "test": "First load before the clips", "target": "under 12 MB", "result": null },
+    { "id": "phone-journey", "test": "A full lesson on a phone on the live link", "target": "0 errors", "result": null },
+    { "id": "audit", "test": "One independent code audit", "target": "0 open Must findings at ship", "result": null }
+  ]
+}
