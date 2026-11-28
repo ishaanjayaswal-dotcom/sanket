@@ -7,7 +7,11 @@ the lines in your own words. The drafts are short on purpose.
 
 - Run the app: `python3 -I tools/serve.py` in the repo, then open `http://127.0.0.1:8790/` in Chrome. Use the live link
   `https://ishaanjayaswal-dotcom.github.io/sanket/` once it is on. Every address below is the part after the first `/`.
-- Chrome on a phone (or the phone view on a laptop) is the demo browser. Safari is not promised (`DECISIONS.md`, decision 6).
+- Record the camera parts in Chrome on the laptop, in the phone view. On an iPhone every browser, Chrome included, runs
+  Apple's WebKit engine. On WebKit at iPhone size the lesson, dictionary and Speak journeys pass and the hand finder
+  loads, but the live camera has not been tested there (the test browser cannot fake a camera on WebKit). Use the
+  iPhone for the camera only if `#/practice/hello` shows "Hand seen" on it first. Safari is not promised
+  (`DECISIONS.md`, decision 6).
 - The camera needs the page on `https://` or `127.0.0.1`. The first camera start downloads the hand finder (10.62 MB).
   Open `#/practice/hello` once before recording so it is ready (`docs/qa/T3.md`, T3-8).
 - Do not say any number that is not in this file.
