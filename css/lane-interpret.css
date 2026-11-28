@@ -2,7 +2,7 @@
 .cam .camvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#15191c}
 .cam .camhands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cam .ctop{z-index:2;flex-wrap:wrap}
-.camstate{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:56px 20px 20px;background:rgba(21,25,28,.94);color:#fff}
+.camstate{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;padding:56px 20px 20px;background:#15191c;color:#fff;overflow:auto}
 .camstate[hidden]{display:none}
 .camstate .k{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-grid;place-items:center;margin-bottom:8px}
 .camstate h2{font-size:20px;font-weight:700;margin:0 0 6px}
@@ -38,13 +38,16 @@
   .camstate p{font-size:13px}
   .ffread .caption{font-size:26px}
   .nearcols .vctl{left:8px;right:8px;bottom:8px;gap:6px}
-  .nearcols .vctl .vbtn{height:36px}
-  .nearcols .vctl .vbtn.round{width:36px}
-  .nearcols .vctl [data-slow]{font-size:0;gap:0;width:36px;padding:0;justify-content:center}
+  /* tap targets stay 44 px on phones (T3-3) */
+  .nearcols .vctl .vbtn{height:44px}
+  .nearcols .vctl .vbtn.round{width:44px}
+  .nearcols .vctl [data-slow]{font-size:0;gap:0;width:44px;padding:0;justify-content:center}
   .nearcols .vcap{top:8px;left:8px;max-width:calc(100% - 16px);white-space:normal}
-  .nearcols .camstate{padding:44px 8px 8px}
+  /* the small camera half: opaque card over the status labels, button reachable at 320 px (T3-4) */
+  .nearcols .camstate{padding:8px;align-content:center}
+  .nearcols .camstate .k{display:none}
   .nearcols .camstate h2{font-size:15px}
   .nearcols .camstate p{display:none}
-  .nearcols .camstate .btn{height:36px;padding:0 10px;font-size:13px}
+  .nearcols .camstate .btn{height:44px;padding:0 14px;font-size:14px}
   .nearcols .camstate .btn.quiet{display:none}
 }

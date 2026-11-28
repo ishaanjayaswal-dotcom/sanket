@@ -27,8 +27,12 @@ export const ROUTES = {
 export function parseHash(hash) {
   const raw = (hash || '').replace(/^#\/?/, '');
   const [path, qs = ''] = raw.split('?');
-  const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
-  return { name: parts[0] || '', params: parts.slice(1), query: new URLSearchParams(qs) };
+  // A broken percent sequence (#/%E0%A4%A) must not throw: keep that part as typed, so the router shows its calm state.
+  const decode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+  const parts = path.split('/').filter(Boolean).map(decode);
+  let query;
+  try { query = new URLSearchParams(qs); } catch { query = new URLSearchParams(); }
+  return { name: parts[0] || '', params: parts.slice(1), query };
 }
 
 async function loadJSON(url) {

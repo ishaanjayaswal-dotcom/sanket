@@ -201,7 +201,7 @@ export function mount(root, ctx) {
     phase = 'starting';
     cam.classList.toggle('off', false);
     setPill('Starting the camera', false);
-    setPanel('<div class="tip plain mt16"><h3>Starting the camera</h3><p>Allow the camera if your browser asks. The first time, the hand finder takes a few seconds to load.</p></div>');
+    setPanel('<div class="tip plain mt16"><h3>Starting the camera</h3><p>Allow the camera if your browser asks. The first time, the hand finder (about 10 MB) loads: a few seconds on Wi-Fi, up to a minute on a slow connection.</p></div>');
     setFoot(`${skipLink("I can't use my camera now")}<button class="btn pri" type="button" disabled>Start${ic('play')}</button>`);
     try {
       await hands.start(video, onFrame);
