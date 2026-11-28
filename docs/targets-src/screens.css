@@ -1,0 +1,49 @@
+/* parts added for the screens (on top of base.css) */
+.word.sm{font-size:32px}
+.bands{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bands i{height:14px;border-radius:var(--full);background:var(--sunk2);display:block}
+.bands.b1 i:nth-child(1){background:var(--gold)}
+.bands.b2 i:nth-child(-n+2){background:var(--gold)}
+.bands.b3 i{background:var(--good)}
+.bandl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;font-size:13px;color:var(--ink2);text-align:center}
+.bandl .on{color:var(--ink);font-weight:700}
+.tip.plain{background:var(--sunk);color:var(--ink)}
+.steps3{margin-left:0}
+.fbody .steps3{margin:16px 0 0}
+.item svg.ic{color:var(--ink3)}
+.split{min-height:100vh;display:grid;grid-template-columns:1fr auto 1fr;background:var(--paper)}
+.half{padding:40px;display:flex;flex-direction:column;justify-content:center}
+.half.far{background:var(--surface)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.mid .tag{writing-mode:vertical-rl;height:auto;padding:12px 6px}
+.nearcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nearcols .video,.nearcols .cam{aspect-ratio:1/1}
+.signcard:focus-visible{outline-offset:-3px}
+.pip{left:12px;right:auto}
+@media (min-width:701px){
+  .fbody{display:flex;align-items:center}
+  .fbody>*{width:100%}
+  .ftop,.fbody,.ffoot .in{max-width:1200px}
+}
+.focus{height:100vh}
+.fbody{overflow-y:auto}
+@media (max-width:700px){
+  .word.sm{font-size:28px}
+  .cam.tall{aspect-ratio:4/3}
+  .btn.only-phone{display:flex}
+  .stat .num{font-size:22px}
+  .ffoot .in{padding:10px 16px 14px;gap:6px}
+  .ffoot .btn.ghost{height:44px;order:2}
+  .signcard{display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;min-height:80px}
+  .signcard .video{width:64px;height:64px;aspect-ratio:auto;border-radius:var(--r12);flex:none}
+  .signcard .b{padding:0;flex:1}
+  .split{grid-template-columns:1fr;grid-template-rows:1fr auto 1fr}
+  .half{padding:20px 16px}
+  .half.far{transform:rotate(180deg)}
+  .mid{flex-direction:row;justify-content:space-between;padding:8px 12px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .mid .tag{writing-mode:horizontal-tb;padding:0 9px;height:24px}
+  .spell span{width:32px;height:40px;font-size:16px}
+  .emptybox{padding:20px 14px}
+  .emptybox .btn{width:100%}
+  .row .btn.pri,.row .btn.quiet{flex:1}
+}
