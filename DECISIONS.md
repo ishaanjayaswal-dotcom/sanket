@@ -109,3 +109,20 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
     as a whole), and one frame's path gap is capped at `PATH_CAP` = 2 x PATH_WEIGHT. After: every-3rd-frame flip
     scores exactly the stored take (Hello 0.088, Thank you 0.065, Water 0.085); `tests/match.test.mjs` checks the
     flipped score equals the clean one (the old order fails it: 1.288 against 0.051).
+23. **References are made the way the app reads hands: VIDEO mode, 25 fps.** The live hand finder runs in VIDEO mode
+    (it tracks the hand from frame to frame); S6-prep's references ran IMAGE mode on 10 fps stills, and the two give a
+    different hand shape for the same picture. Please's captured live hold sat 0.21 to 0.25 (shape alone) from every
+    IMAGE-mode frame, the knuckle row 0.3 palm higher, so its own clip read Try again 0.614 even on its best window.
+    `eval/clip_recordings.mjs` now defaults to `--mode video --fps 25` (a fresh finder per clip, the 25 fps stills in
+    `eval/cache/frames-25/`, the fake camera's rate); `--mode image --fps 10` remakes the old ones. Scored offline on
+    the same captured live frames: Please 0.614 -> Got it 0.216, Hello Got it 0.164 -> 0.166, the Hello clip as Water
+    Try again 0.739, the Please clip as Thank you Try again 0.912. Templates grow from 337 KB to 662 KB. The y4m camera
+    files were not remade, so the before and after journeys play the same pictures.
+24. **A moving sign is scored on the best window of the live take.** A 2 s capture of a 1.3 s sign also holds the hand
+    rising before it and dropping after it; the recordings are cut to the sign. `liveWindows()` tries up to 0.3 off
+    each end in steps of 0.1, keeping at least half, and the lowest score wins. Captured live Hello: Close 0.371 on
+    the whole take, Got it 0.164 on its best window. Every window of a held-still or reversed take is still or
+    reversed, so it cannot rescue them (`tests/match.test.mjs`: rise + held still + drop and rise + reversed + drop
+    are not Got it; rise + sign + drop is Got it, and fails, Try again 0.614, with the window search off). The
+    thresholds are measured with the same windows. Allowing up to half off each end changed nothing for Please, so the
+    narrower 0.3 stays.

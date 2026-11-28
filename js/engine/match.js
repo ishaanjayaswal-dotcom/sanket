@@ -112,6 +112,27 @@ export function oneSide(vecs) {
   });
 }
 
+// A live capture holds more than the sign: the hand rising into the picture before it and dropping after it (the
+// recordings are cut to the sign). A moving sign is scored on the best window of the live take: up to TRIM_MAX of the
+// frames off each end in steps of TRIM_STEP, keeping at least KEEP_MIN. Trimming never helps a hand held still or
+// moving the wrong way (every window of it is still or reversed), and the thresholds are measured with the same windows.
+export const TRIM_STEP = 0.1;
+export const TRIM_MAX = 0.3;
+export const KEEP_MIN = 0.5;
+export function liveWindows(n) {
+  const out = [];
+  const steps = Math.round(TRIM_MAX / TRIM_STEP);
+  for (let i = 0; i <= steps; i++) {
+    for (let j = 0; j <= steps; j++) {
+      if ((i + j) * TRIM_STEP > 1 - KEEP_MIN + 1e-9) continue;
+      const s = Math.round(i * TRIM_STEP * n);
+      const e = n - Math.round(j * TRIM_STEP * n);
+      if (e - s >= 4 && !out.some(([a, b]) => a === s && b === e)) out.push([s, e]);
+    }
+  }
+  return out;
+}
+
 // Frame distance for two path vecs: sqrt(shape distance^2 + (PATH_WEIGHT x wrist gap / size)^2), size = the
 // recording's path size (at least PATH_FLOOR). When the wrists follow the same path this is exactly the shape distance.
 export function motionDistance(a, b, len = SHAPE_LEN, size = 1) {
@@ -206,16 +227,21 @@ function scoreSign(a, signId, ctx, detail) {
   let usedPath = false;
   if (moving) {
     if (kept.length < 4) return { state: 'cannot-see', seen: share };
-    const live = withPath(resample(oneSide(kept), DTW_FRAMES));
-    const rows = prep.recs.map((r) => {
-      if (!r.res) r.res = withPath(resample(oneSide(r.vecs), DTW_FRAMES));
-      const both = live.ok && r.res.ok; // the path counts only when both sides know it
-      const size = r.res.size;
-      const dist = both ? (x, y, len) => motionDistance(x, y, len, size) : vecDistance;
-      const d = dtw(live.vecs, r.res.vecs, { band: DTW_BAND, len: prep.len, dist });
-      return { dist: d.cost, path: d.path, live: live.vecs, example: r.res.vecs, both, size };
-    });
-    const m = meanOfSmallest(rows, K_NEAREST);
+    const side = oneSide(kept);
+    let m = null;
+    for (const [s, e] of liveWindows(side.length)) {
+      const live = withPath(resample(side.slice(s, e), DTW_FRAMES));
+      const rows = prep.recs.map((r) => {
+        if (!r.res) r.res = withPath(resample(oneSide(r.vecs), DTW_FRAMES));
+        const both = live.ok && r.res.ok; // the path counts only when both sides know it
+        const size = r.res.size;
+        const dist = both ? (x, y, len) => motionDistance(x, y, len, size) : vecDistance;
+        const d = dtw(live.vecs, r.res.vecs, { band: DTW_BAND, len: prep.len, dist });
+        return { dist: d.cost, path: d.path, live: live.vecs, example: r.res.vecs, both, size };
+      });
+      const w = meanOfSmallest(rows, K_NEAREST);
+      if (!m || w.dist < m.dist) m = w;
+    }
     dist = m.dist;
     usedPath = m.nearest.both ? m.nearest.size : false;
     if (detail) pairs = m.nearest.path.map(([i, j]) => [m.nearest.live[i], m.nearest.example[j]]);

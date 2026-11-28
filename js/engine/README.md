@@ -44,7 +44,10 @@ Matching needs three things, passed as the last argument `ctx`, or set once with
   recording's path, at least `PATH_FLOOR` (0.5 palm). `PATH_WEIGHT` is 0.75 and one frame's path gap is capped at
   `PATH_CAP` (2 x `PATH_WEIGHT`), so one bad frame cannot swamp the take. Before resampling, `oneSide(vecs)` mirrors
   back whole any frame whose "Left"/"Right" label differs from the take's majority (the live hand finder flips the
-  label on single frames, which mirrors the shape and throws the wrist across the picture). So a hand held still, or moving the
+  label on single frames, which mirrors the shape and throws the wrist across the picture). The live take is scored on
+  its best window (`liveWindows`: up to `TRIM_MAX` 0.3 off each end in steps of `TRIM_STEP` 0.1, keeping at least
+  `KEEP_MIN` 0.5), because a 2 s capture also holds the hand rising before the sign and dropping after it, while the
+  recordings are cut to the sign. So a hand held still, or moving the
   other way, is not "Got it"; the same movement slower, smaller in the picture or elsewhere in it still is. A "close"
   where most of the gap is the path gets the tip `PATH_TIP` ("Move your hand along the path in the clip").
 - `result` is one of (check `state` first):
@@ -56,7 +59,7 @@ Matching needs three things, passed as the last argument `ctx`, or set once with
   - exactly one inside its range (`got` or `close`): it is `best`, `second` is `null`, `sure` is `true` (each sign's range sits under its closest other sign, so there is nothing to ask about).
   - none: `best` is the lowest-ratio sign with band `"again"`, `second` is `null`, `sure` is `false`: say "I don't know this sign yet".
   - `state` is `"ok"`, `"cannot-see"` or `"not-ready"` (then `best` and `second` are `null`).
-- `configure(ctx)`, `bandFor(dist, {got, close})` (`dist <= got` is "got": the written number is the boundary), `withPath(vecs)`, `oneSide(vecs)`, `motionDistance(a, b, len, size)`, constants `DEFAULT_THRESHOLDS` (`got` 0.18, `close` 0.35), `MIN_SEEN`, `K_NEAREST`, `PATH_WEIGHT`, `PATH_FLOOR`, `PATH_CAP`, `PATH_TIP`.
+- `configure(ctx)`, `bandFor(dist, {got, close})` (`dist <= got` is "got": the written number is the boundary), `withPath(vecs)`, `oneSide(vecs)`, `liveWindows(n)`, `motionDistance(a, b, len, size)`, constants `DEFAULT_THRESHOLDS` (`got` 0.18, `close` 0.35), `MIN_SEEN`, `K_NEAREST`, `PATH_WEIGHT`, `PATH_FLOOR`, `PATH_CAP`, `PATH_TIP`, `TRIM_STEP`, `TRIM_MAX`, `KEEP_MIN`.
 
 ## dtw.js, tips.js
 

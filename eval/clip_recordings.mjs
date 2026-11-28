@@ -1,12 +1,17 @@
 // Reference examples from the deaf signer's own ISLRTC clips, in the exact shape the record page downloads.
 //
 //   node eval/clip_recordings.mjs [--out eval/recordings/sanket-recordings-islrtc.json] [--takes 7]
+//        [--fps 25] [--mode video|image] [--windows eval/cache/clip-windows.json]
 //
-// Input : eval/cache/frames/<ClipName>/NNN.jpg, stills at 10 fps made by ffmpeg from the 480p H.264 copies
-//         (see eval/track_frames.mjs). <ClipName> is the part after the "/" of `source` in js/data/signs.json
-//         ("W/Water.mp4" -> "Water"). Only the signs with check === "camera" are used.
-// Hand finder: MediaPipe Tasks Vision 1.2.3 HandLandmarker, float16, CPU, IMAGE mode, numHands 2 and the same
-//         confidences as js/engine/landmarks.js, run in installed Chrome (the same way eval/track_frames.mjs does).
+// Input : eval/cache/frames-25/<ClipName>/NNN.jpg, stills at 25 fps (the fake camera's rate) made by ffmpeg from the
+//         480p H.264 copies: ffmpeg -i eval/cache/h264/<ClipName>.mp4 -vf fps=25 -q:v 4 eval/cache/frames-25/<ClipName>/%03d.jpg
+//         (`--fps 10` reads eval/cache/frames/, see eval/track_frames.mjs). <ClipName> is the part after the "/" of
+//         `source` in js/data/signs.json ("W/Water.mp4" -> "Water"). Only the signs with check === "camera" are used.
+// Hand finder: MediaPipe Tasks Vision 1.2.3 HandLandmarker, float16, CPU, numHands 2 and the same confidences as
+//         js/engine/landmarks.js, run in installed Chrome (the same way eval/track_frames.mjs does). VIDEO mode, like the
+//         app (the finder tracks the hand from frame to frame; a fresh finder per clip, timestamps at the stills' rate).
+//         IMAGE mode (`--mode image`, each still on its own, what S6-prep used) gives a different hand shape on the same
+//         picture: Please's live hold read 0.21 to 0.25 from every IMAGE-mode frame (DECISIONS 23).
 // Landmark-to-frame conversion: MIRRORED from js/engine/landmarks.js readHands() (browser only, so it cannot be
 //         imported in Node): each hand becomes {label: categoryName if "Left" or "Right" else null, score, points:
 //         [[x,y,z] x21]}, x multiplied by the still's width / height (854x480: 16:9) exactly as readHands() does with
@@ -130,10 +135,11 @@ export function takesFor(signId, moving, raw, n = 7, fps = 10) {
 const html = `<!doctype html><meta charset=utf-8><script type=module>
 import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
 const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
-const hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath:
+const make = (runningMode) => HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath:
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-  delegate: "CPU" }, runningMode: "IMAGE", numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5,
+  delegate: "CPU" }, runningMode, numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5,
   minTrackingConfidence: 0.5 });
+await make("IMAGE"); // loads the model once, so a failure shows before the first clip
 // mirrors readHands() in js/engine/landmarks.js: x times the picture's width / height (true proportions), y and z as given
 function readHands(result, aspect = 1) {
   const lm = (result && result.landmarks) || [];
@@ -146,18 +152,23 @@ function readHands(result, aspect = 1) {
   }
   return hands;
 }
-window.detect = async (urls) => {
+// one clip: VIDEO mode (what the app runs: the finder tracks the hand from frame to frame) with a fresh finder per clip
+// and timestamps at the stills' rate, or IMAGE mode (each still on its own)
+window.detect = async (urls, mode, fps) => {
+  const hl = await make(mode === "video" ? "VIDEO" : "IMAGE");
   const out = [];
-  for (const u of urls) {
-    const bmp = await createImageBitmap(await (await fetch(u)).blob());
-    out.push(readHands(hl.detect(bmp), bmp.width / bmp.height)); bmp.close();
+  for (let i = 0; i < urls.length; i++) {
+    const bmp = await createImageBitmap(await (await fetch(urls[i])).blob());
+    const res = mode === "video" ? hl.detectForVideo(bmp, Math.round((i * 1000) / fps) + 1) : hl.detect(bmp);
+    out.push(readHands(res, bmp.width / bmp.height)); bmp.close();
   }
+  hl.close();
   return out;
 };
 window.ready = true;
 </script>`;
 
-export async function detectAll(clips, fps = 10) {
+export async function detectAll(clips, fps = 10, mode = 'video') {
   const FRAMES = framesDir(fps);
   const server = createServer((req, res) => {
     if (req.url === '/') { res.setHeader('Content-Type', 'text/html'); return res.end(html); }
@@ -175,7 +186,7 @@ export async function detectAll(clips, fps = 10) {
   const out = {};
   for (const clip of clips) {
     const files = readdirSync(join(FRAMES, clip)).filter((f) => f.endsWith('.jpg')).sort();
-    out[clip] = await page.evaluate((u) => window.detect(u), files.map((f) => `/${encodeURIComponent(clip)}/${f}`));
+    out[clip] = await page.evaluate(([u, m, r]) => window.detect(u, m, r), [files.map((f) => `/${encodeURIComponent(clip)}/${f}`), mode, fps]);
   }
   await browser.close();
   server.close();
@@ -186,15 +197,19 @@ export async function detectAll(clips, fps = 10) {
 export async function run(argv, log = console.log) {
   let out = join(here, 'recordings', 'sanket-recordings-islrtc.json');
   let n = 7;
-  let fps = 10; // stills per second: 10 = eval/cache/frames, any other = eval/cache/frames-<fps> (same ffmpeg line, other fps)
+  let fps = 25; // stills per second: 10 = eval/cache/frames, any other = eval/cache/frames-<fps> (same ffmpeg line, other fps)
+  let mode = 'video'; // 'video' = how the app reads the camera; 'image' = each still on its own (S6-prep's references)
+  let windowsOut = join(here, 'cache', 'clip-windows.json');
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--out') out = argv[++i];
     else if (argv[i] === '--takes') n = Number(argv[++i]);
     else if (argv[i] === '--fps') fps = Number(argv[++i]);
+    else if (argv[i] === '--mode') mode = argv[++i];
+    else if (argv[i] === '--windows') windowsOut = argv[++i];
   }
   const signs = JSON.parse(readFileSync(join(here, '..', 'js', 'data', 'signs.json'), 'utf8')).filter((s) => s.check === 'camera');
   const clipOf = (s) => s.source.split('/').pop().replace(/\.mp4$/, '');
-  const raw = await detectAll(signs.map(clipOf), fps);
+  const raw = await detectAll(signs.map(clipOf), fps, mode);
   const takes = [];
   const windows = {}; // seconds in the clip where the hands are, for eval/make_y4m.mjs (stills are 10 a second)
   for (const s of signs) {
@@ -212,8 +227,8 @@ export async function run(argv, log = console.log) {
   }
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify({ person: PERSON, takes })}\n`);
-  mkdirSync(join(here, 'cache'), { recursive: true });
-  writeFileSync(join(here, 'cache', 'clip-windows.json'), `${JSON.stringify(windows, null, 1)}\n`);
+  mkdirSync(dirname(windowsOut), { recursive: true });
+  writeFileSync(windowsOut, `${JSON.stringify(windows, null, 1)}\n`);
   log(`wrote ${takes.length} takes for ${signs.length} signs -> ${out}`);
   return takes;
 }

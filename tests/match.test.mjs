@@ -308,6 +308,19 @@ test('A1: the hand finder flipping Left/Right on single frames does not throw th
   assert.equal(matchMoving(lefty, 'wave', wctx).band, 'got');
 });
 
+test('A1: the hand rising into the picture before the sign and dropping after it does not spoil it', () => {
+  // a 2 s capture of a 1.3 s sign: 8 frames of the hand coming up from below to the start, the sign, 8 frames going down
+  const up = Array.from({ length: 8 }, (_, i) => scaledShifted(WAVE[0], 1, 0, 0.4 * (1 - i / 8)));
+  const down = Array.from({ length: 8 }, (_, i) => scaledShifted(WAVE[29], 1, 0, 0.4 * ((i + 1) / 8)));
+  const r = matchMoving(play([...up, ...WAVE, ...down]), 'wave', wctx);
+  assert.equal(r.band, 'got', `${r.band} ${r.dist.toFixed(3)}`);
+  // and the window search does not rescue a hand that rises, holds still and drops
+  const still = matchMoving(play([...up, ...Array(30).fill(WAVE[0]), ...down]), 'wave', wctx);
+  assert.notEqual(still.band, 'got', `${still.band} ${still.dist.toFixed(3)}`);
+  const back = matchMoving(play([...up, ...WAVE.slice().reverse(), ...down]), 'wave', wctx);
+  assert.notEqual(back.band, 'got', `${back.band} ${back.dist.toFixed(3)}`);
+});
+
 test('A1: a "close" that is mostly the path says so in the tip', () => {
   // goes only 0.4 of the way (0.6 of the way is still "got": a smaller movement is still the sign)
   const short = WAVE.map((f, i) => scaledShifted(f, 1, (-0.18 * i) / 29, (0.144 * i) / 29));
