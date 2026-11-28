@@ -25,4 +25,8 @@ From the S7 audit (AUDIT.md at 4c590e9). Each one is a named limit until it is f
 | T3-8 | tester T3 | The hand finder is 10.6 MB from outside hosts; the camera was ready after 62.9 s on Fast 3G | the copy now says "up to a minute"; self-hosting the model is later |
 | T3-9 | tester T3 | ui_probe: 18 Should findings (15 text-size spread, 1 long line, 2 near-empty practice) | polish pass |
 | T3-10 | tester T3 | Dictionary chips at 320 px start off screen with no hint that they scroll | polish pass |
+| T2-3 | tester T2 | Face to face, phone, camera blocked: icon over the pills, no instruction | mostly fixed with T3-4 (29c6c65); re-test |
+| T2-4 | tester T2 | Record accepts five takes with 0% hands and offers the download | build_templates skips takes under its visibility gate; tell the recorder to redo low takes |
+| T2-5 | tester T2 | 5 of the 10 example sentences start on a "no sign for this word yet" card | polish: reorder or pick sentences that start with a known sign |
+| T2-8..12 | tester T2 | Nice items in docs/qa/T2.md | Nice never blocks |
 | A17 | audit | `#/%ZZ` crashes the router; the microphone has no note that the browser may send speech away for recognition | small; queued right after the Must fixes |
