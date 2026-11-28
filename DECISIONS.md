@@ -41,3 +41,34 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
 11. **Minutes** are the time from the lesson start to "Lesson done", between 1 and 30, added once per run. The daily
     goal is 10 minutes. One finished lesson a day keeps the streak.
 12. **Thresholds are `eval/thresholds.mjs`, not `thresholds.py`**, so the leave-one-person-out distance is match.js's own function, not a Python copy that could drift.
+
+## S6-prep: reference examples from the deaf signer's clips (28 Nov 2026)
+
+13. **The camera check has examples today, from one person: the ISLRTC signer.** `node eval/clip_recordings.mjs` runs the hand
+    finder (MediaPipe 1.2.3, image mode, installed Chrome) on the 10 fps stills of each camera clip, with the page code
+    mirroring `js/engine/landmarks.js` `readHands` exactly (then it imports `normalise` and `vecToPoints` from
+    `js/engine/`), and writes `eval/recordings/sanket-recordings-islrtc.json` in the record page's shape (person
+    "islrtc"). Method: (a) one hand per frame, the top-scoring one, labelled with the majority label (the finder flips
+    Left/Right and sometimes finds a ghost second hand on these clips); (b) the window is the longest run of frames with a
+    hand, bridging one missed frame, so rest-pose frames at both ends drop out; (c) 7 takes per sign: a moving sign
+    trims 0 to 2 frames off the start and end (at least 60% kept), a still sign takes 60%-of-core slices slid along the
+    steadiest half of its window (a still sign's hand moves on arrival, which is not the shape). 84 takes in all.
+    `node eval/build_templates.mjs` with no argument now reads every `eval/recordings/sanket-recordings-*.json`.
+14. **One-person thresholds, then proper ones.** With one person leave-one-person-out cannot run, so `eval/thresholds.mjs`
+    leaves one take out at a time and sets `got = min(max(3 x p90 of the held-out distances, 0.18), 0.6 x the closest
+    other sign, 0.3)` and `close = max(1.3 x got, min(2 x got, closest other sign))` (constants SINGLE_SPREAD 3,
+    SINGLE_CAP 0.6, SINGLE_MAX 0.3). These limits say how close the ISLRTC signer's own clip is, not how a stranger will
+    score: strangers will score worse. As soon as p1 to p3 recording files sit in `eval/recordings/`, the same command
+    switches to leave-one-person-out (the old rule) with no flag; `tests/thresholds.test.mjs` covers both.
+15. **Real-hands journey.** `sh eval/make_y4m.sh` makes fake-camera files in `eval/cache/y4m/` (ignored by git) from the
+    H.264 clips: 640x360 25 fps by default (`640:480` pads to 4:3, `854:480` is the clips' own size). A still sign's file
+    keeps its steady hold frozen 1.8 s, like a learner holding the shape. `journeys/camera-real.spec.mjs` launches one
+    Chrome per case with `--use-file-for-fake-video-capture` and prints the band for every case to
+    `test-results/camera-real-table.txt`. It does not skip or loosen anything: an own-sign case that is not Got it or
+    Close fails. `js/engine/` was not changed.
+16. **Known gaps, reported not hidden.** Bad: the clip is fast, blurred and the hand is small at the frame edge, so the live
+    finder sees too few frames (cannot see) and its reference is noisy. Three: the live pose lands at 0.27 against a close
+    limit of 0.21, and Two vs Three is genuinely confusable, so the limit cannot be widened without letting Two pass as
+    Three. `normalise()` ignores the image's aspect ratio (x and z in width units, y in height units, passed raw from
+    landmarks.js), and the references are 16:9 while a phone webcam is 4:3 or portrait: this needs a real-camera check
+    with p1 to p3 before anyone trusts the limits.

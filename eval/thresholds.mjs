@@ -9,12 +9,14 @@
 //   got   = 90th percentile of the genuine distances (about 9 in 10 strangers reach "Got it"), but never above 0.9 x the
 //           closest impostor, so a different sign cannot read as "Got it"
 //   close = the larger of 1.3 x got and min(1.1 x the furthest genuine, the closest impostor)
-// With one person only there is nobody to leave out, so one TAKE is left out at a time and the table says so.
+// With one person only there is nobody to leave out, so one TAKE is left out at a time, the table says so, and the
+// limits use the wider one-person rule (see SINGLE_SPREAD below).
+// Everything in eval/recordings/*.json can be passed at once: node eval/thresholds.mjs eval/recordings/*.json
 // Writes eval/thresholds.json (limits + the table numbers) and js/data/thresholds.json ({signId: {got, close}}).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { matchStill, matchMoving, bandFor, DEFAULT_THRESHOLDS } from '../js/engine/match.js';
-import { buildTemplates, mergeRecordings, DEFAULT_SIGNS, MIN_SEEN } from './build_templates.mjs';
+import { buildTemplates, mergeRecordings, defaultFiles, DEFAULT_SIGNS, MIN_SEEN } from './build_templates.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 export const OUT_EVAL = here('./thresholds.json');
@@ -74,12 +76,27 @@ export function leaveOneOut(takes, signs, minSeen = MIN_SEEN) {
   return { mode, rows };
 }
 
-/** Distances -> limits for one sign, or null when too few held-out takes. */
-export function limitsFor(genuine, impostor) {
+// One person only (mode "take"): the held-out take comes from the same person, same clip, so its distance says how
+// steady that one signer is, not how far a stranger is. A stranger's hand, camera angle and speed differ more, so the
+// spread is multiplied, never below the engine default, and kept well under the closest other sign:
+//   got   = min( max(SINGLE_SPREAD x p90 of the genuine distances, DEFAULT got), SINGLE_CAP x closest impostor, SINGLE_MAX )
+//   close = max(1.3 x got, min(2 x got, closest impostor))
+// As soon as two people are in the recordings the leave-one-person-out rule below is used instead.
+export const SINGLE_SPREAD = 3;
+export const SINGLE_CAP = 0.6;
+export const SINGLE_MAX = 0.3; // and never over this: 0.3 palm sizes apart is already a different hand shape
+
+/** Distances -> limits for one sign, or null when too few held-out takes. `single`: only one person recorded. */
+export function limitsFor(genuine, impostor, { single = false } = {}) {
   if (genuine.length < MIN_GENUINE) return null;
   const g = genuine.slice().sort((a, b) => a - b);
   const imp = impostor.slice().sort((a, b) => a - b);
   const impMin = imp.length ? imp[0] : Infinity;
+  if (single) {
+    const got = Math.min(Math.max(SINGLE_SPREAD * percentile(g, 0.9), DEFAULT_THRESHOLDS.got), SINGLE_CAP * impMin, SINGLE_MAX);
+    const close = Math.max(got * 1.3, Math.min(got * 2, impMin));
+    return { got: up3(got), close: up3(close), impostorMin: Number.isFinite(impMin) ? round3(impMin) : null };
+  }
   let got = percentile(g, 0.9);
   if (got > impMin * 0.9) got = impMin * 0.9;
   const close = Math.max(got * 1.3, Math.min(g[g.length - 1] * 1.1, impMin));
@@ -91,7 +108,7 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
   const out = {};
   for (const id of Object.keys(rows).sort()) {
     const r = rows[id];
-    const lim = limitsFor(r.genuine, r.impostor);
+    const lim = limitsFor(r.genuine, r.impostor, { single: mode === 'take' });
     const counts = { got: 0, close: 0, again: 0 };
     const use = lim || DEFAULT_THRESHOLDS;
     for (const d of r.genuine) counts[bandFor(d, use)] += 1;
@@ -118,20 +135,22 @@ export function table(result) {
 
 export function run(argv, log = console.log) {
   const files = [];
-  const o = { signs: DEFAULT_SIGNS, evalOut: OUT_EVAL, appOut: OUT_APP, write: true };
+  const o = { signs: DEFAULT_SIGNS, evalOut: OUT_EVAL, appOut: OUT_APP, write: true, dir: undefined };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--no-write') o.write = false;
+    else if (argv[i] === '--recordings-dir') o.dir = argv[++i];
     else if (argv[i] === '--signs') o.signs = argv[++i];
     else if (argv[i] === '--eval-out') o.evalOut = argv[++i];
     else if (argv[i] === '--app-out') o.appOut = argv[++i];
     else files.push(argv[i]);
   }
-  if (!files.length) throw new Error('usage: node eval/thresholds.mjs <recordings.json>... [--no-write]');
+  if (!files.length) files.push(...defaultFiles(o.dir)); // no file named: everything in eval/recordings/
+  if (!files.length) throw new Error('usage: node eval/thresholds.mjs [<recordings.json>...] [--no-write] (no file: everything in eval/recordings/)');
   const takes = mergeRecordings(files.map((f) => JSON.parse(readFileSync(f, 'utf8'))));
   const signs = JSON.parse(readFileSync(o.signs, 'utf8'));
   const result = compute(takes, signs);
   log(`read ${takes.length} takes from ${files.length} files; leave-one-${result.mode}-out`);
-  if (result.mode === 'take') log('NOTE: only one person recorded, so one take at a time is left out. Strangers will score worse than this table.');
+  if (result.mode === 'take') log(`NOTE: only one person recorded, so one take at a time is left out and the limits use the one-person rule (${SINGLE_SPREAD} x the spread, under ${SINGLE_CAP} x the closest other sign). Strangers will score worse than this table. Add p1 to p3 recordings to eval/recordings/ and run again.`);
   log(table(result));
   const set = Object.entries(result.signs).filter(([, r]) => !r.defaults);
   log(`${set.length} of ${Object.keys(result.signs).length} signs got limits; the rest keep the default (got ${DEFAULT_THRESHOLDS.got}, close ${DEFAULT_THRESHOLDS.close}).`);

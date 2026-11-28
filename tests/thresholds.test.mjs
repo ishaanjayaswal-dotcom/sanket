@@ -139,6 +139,27 @@ test('one person only: leave one take out and say so', () => {
   assert.equal(res.signs.flat.heldOut, 5);
 });
 
+test('limitsFor with one person: 3 x the spread, never under the engine default, always well under the closest other sign', () => {
+  const tight = [0.02, 0.02, 0.03, 0.03, 0.03]; // one very steady signer
+  const a = limitsFor(tight, [0.9], { single: true });
+  assert.equal(a.got, 0.18); // 3 x 0.03 = 0.09 is under the default, so the default holds
+  assert.ok(a.close >= a.got * 1.3 - 1e-9);
+  const wide = [0.1, 0.12, 0.15, 0.2, 0.3];
+  assert.equal(limitsFor(wide, [5], { single: true }).got, 0.3); // 3 x 0.3 = 0.9, but never over 0.3
+  assert.equal(limitsFor(wide, [0.4], { single: true }).got, 0.24); // ... and not over 0.6 x the closest other sign
+  const near = limitsFor(tight, [0.2, 0.3], { single: true }); // another sign at 0.2: got stays under 0.6 x 0.2
+  assert.ok(near.got <= 0.12 + 1e-9, `got ${near.got}`);
+  assert.ok(near.close >= near.got);
+  assert.ok(limitsFor(tight, [0.9], { single: true }).got > limitsFor(tight, [0.9]).got, 'wider than the many-person rule');
+});
+
+test('the 3 x spread and the cap are used by compute() when one person is recorded', () => {
+  const res = compute(mergeRecordings(recordings(['p1'])), signs);
+  for (const [id, r] of Object.entries(res.signs)) {
+    assert.ok(r.got <= 0.6 * r.impostorMin + 1e-3, `${id}: got ${r.got} is not under 0.6 x ${r.impostorMin}`);
+  }
+});
+
 test('a sign with too few takes keeps the engine defaults and is not written to the app file', () => {
   const rec = recordings();
   for (const f of rec) f.takes = f.takes.filter((t) => t.signId !== 'ripple' || (f.person === 'p1' && t.take === 1));
@@ -178,5 +199,9 @@ test('the command line: recordings in, templates.json and both thresholds files 
   assert.match(text, /leave-one-person-out/);
   assert.match(text, /sign\s+takes\s+people/);
   assert.match(text, /5 of 5 signs got limits/);
-  assert.throws(() => runThresholds([]), /usage/);
+  assert.throws(() => runThresholds(['--recordings-dir', dir + '/none']), /usage/); // no file and nothing in the folder
+  // no file named: everything in the recordings folder, here the three people
+  const viaDir = [];
+  runThresholds(['--recordings-dir', dir, '--signs', signsPath, '--no-write'], (l) => viaDir.push(l));
+  assert.match(viaDir[0], /read 75 takes from 3 files/);
 });

@@ -9,8 +9,9 @@
 //   still sign  -> 1 frame: the steadiest one (the frame closest to all the others in that take)
 //   moving sign -> up to 30 frames: the frames with hands, resampled evenly
 // A take is dropped when fewer than half its frames hold the hands the sign needs (the camera did not see them).
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { toVec, handCount, vecDistance, vecToPoints, HAND_LEN, VEC_LEN } from '../js/engine/normalise.js';
 import { resample, DTW_FRAMES } from '../js/engine/dtw.js';
 
@@ -18,6 +19,13 @@ export const MIN_SEEN = 0.5;
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 export const DEFAULT_SIGNS = here('../js/data/signs.json');
 export const DEFAULT_OUT = here('../js/data/templates.json');
+export const RECORDINGS_DIR = here('./recordings/');
+
+/** With no file named, every eval/recordings/*.json (the ISLRTC signer's file and any p1..p6 file dropped there). */
+export function defaultFiles(dir = RECORDINGS_DIR) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => /^sanket-recordings-.+\.json$/.test(f)).sort().map((f) => join(dir, f));
+}
 
 /** Merge recordings files into a flat list of takes: [{person, signId, take, frames}]. */
 export function mergeRecordings(files) {
@@ -96,8 +104,10 @@ function parseArgs(argv) {
 }
 
 export function run(argv, log = console.log) {
-  const { files, out, signs, minSeen } = parseArgs(argv);
-  if (!files.length) throw new Error('usage: node eval/build_templates.mjs <recordings.json>... [--out templates.json] [--signs signs.json]');
+  const parsed = parseArgs(argv);
+  const { out, signs, minSeen } = parsed;
+  const files = parsed.files.length ? parsed.files : defaultFiles();
+  if (!files.length) throw new Error('usage: node eval/build_templates.mjs [<recordings.json>...] [--out templates.json] [--signs signs.json] (no file: everything in eval/recordings/)');
   const takes = mergeRecordings(files.map((f) => JSON.parse(readFileSync(f, 'utf8'))));
   const rows = JSON.parse(readFileSync(signs, 'utf8'));
   const templates = buildTemplates(takes, rows, minSeen);
