@@ -117,7 +117,7 @@ export async function render(ctx) {
   configure({ templates, thresholds, signs: ctx.data.signs });
   const ready = sign.check === 'camera' && Array.isArray(templates[id]) && templates[id].length > 0;
   if (!ready) {
-    const watchOnly = sign.check !== 'camera';
+    const watchOnly = (sign.plannedCheck || sign.check) !== 'camera';
     return focus({
       pct, close: next, streak,
       body: `<div class="center cam-ready" style="max-width:560px;margin:8px auto 0"><h1 class="sr" tabindex="-1">Camera practice for ${esc(sign.word)}</h1>${emptyState({

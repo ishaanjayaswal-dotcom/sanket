@@ -10,6 +10,10 @@ import { normalise, vecToPoints } from '../engine/normalise.js';
 import { seen } from '../engine/match.js';
 import { thin, drawHands, cameraProblem, COUNT_FROM, CAPTURE_MS, CAPTURE_FRAMES } from './practice.js';
 
+// app.js turns a camera sign without examples or a calibrated limit into check 'watch' and keeps the plan in
+// plannedCheck. Recording is how such a sign gets its examples, so this page goes by the plan.
+const plannedCamera = (s) => (s.plannedCheck || s.check) === 'camera';
+
 export const meta = { title: 'Record examples', tab: 'learn' };
 
 export const STORE_KEY = 'sanket.rec.v1';
@@ -57,7 +61,7 @@ export function render(ctx) {
     return shell(ctx, { tab: 'learn', title: 'Record examples', back: '#/record', body: emptyState({ icon: 'hand', title: 'No sign here', text: 'This sign does not exist.', action: '<a class="btn pri" href="#/record">Pick a sign</a>' }) });
   }
   const sign = id ? ctx.data.byId[id] : null;
-  if (sign && sign.check !== 'camera') {
+  if (sign && !plannedCamera(sign)) {
     return shell(ctx, { tab: 'learn', title: 'Record examples', back: '#/record', body: emptyState({ icon: 'camera', title: `${esc(sign.word)} is watch only`, text: 'Only camera-checked signs need recorded examples.', action: '<a class="btn pri" href="#/record">Pick a sign</a>' }) });
   }
   const cam = sign ? `<div class="cam rcam" data-cam>
@@ -79,7 +83,7 @@ export function mount(root, ctx) {
   const sign = id ? ctx.data.byId[id] : null;
   const panel = root.querySelector('[data-panel]');
   if (!panel) return null;
-  if (id && (!sign || sign.check !== 'camera')) return null;
+  if (id && (!sign || !plannedCamera(sign))) return null;
   const life = new AbortController();
   let alive = true;
   let timers = [];
@@ -109,13 +113,14 @@ export function mount(root, ctx) {
 
   function paintPicker() {
     const s = load();
-    const list = ctx.data.cameraSigns.map((g) => {
+    const planned = ctx.data.signs.filter(plannedCamera); // recording is how a planned camera sign gets its first examples
+    const list = planned.map((g) => {
       const n = takesOf(s, s.person, g.id).length;
       return `<a class="chip${n >= TAKES ? ' on' : ''}" href="#/record/${esc(g.id)}">${esc(g.word)}<span class="n">${n} of ${TAKES}</span></a>`;
     }).join('');
     panel.innerHTML = `<section class="card"><div class="label">Who is signing</div><div class="mt8">${peopleButtons(s)}</div>
       <p class="muted small mt8">Pick p1, p2, p3 and so on. No names are stored.</p></section>
-      <section class="card mt16"><div class="label">Pick a sign · ${ctx.data.cameraCount} camera signs</div><div class="chips mt8">${list}</div>
+      <section class="card mt16"><div class="label">Pick a sign · ${planned.length} camera signs</div><div class="chips mt8">${list}</div>
       <p class="muted small mt12">${TAKES} takes of each sign. People ${PEOPLE[0]} to ${PEOPLE[PEOPLE.length - 1]} are only labels.</p></section>
       <section class="card mt16"><div class="label">Recordings on this device</div><p class="mt8">${esc(s.person)} has ${countOf(s, s.person)} takes saved here.</p>${tools(s)}</section>`;
   }
