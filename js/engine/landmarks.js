@@ -109,7 +109,10 @@ function release(stream, el) {
   if (el && el.srcObject === stream) el.srcObject = null;
 }
 
-function readHands(result) {
+// MediaPipe's x and y are fractions of the image width and height, so a 4:3 phone camera and a 16:9 clip squash a
+// hand differently. x is multiplied by width/height here, at the source, so every point is in true proportions
+// (y unchanged). The reference examples (eval/clip_recordings.mjs) apply the same scaling to their source frames.
+function readHands(result, aspect = 1) {
   const lm = (result && result.landmarks) || [];
   const hd = (result && (result.handedness || result.handednesses)) || [];
   const hands = [];
@@ -118,7 +121,7 @@ function readHands(result) {
     hands.push({
       label: cat && (cat.categoryName === 'Left' || cat.categoryName === 'Right') ? cat.categoryName : null,
       score: cat ? cat.score : null,
-      points: lm[i].map((p) => [p.x, p.y, p.z]),
+      points: lm[i].map((p) => [p.x * aspect, p.y, p.z]),
     });
   }
   return hands;
@@ -134,7 +137,7 @@ function tick() {
     lastStamp = now;
     let hands = [];
     try {
-      hands = readHands(landmarker.detectForVideo(v, now));
+      hands = readHands(landmarker.detectForVideo(v, now), v.videoWidth / v.videoHeight);
     } catch (err) {
       hands = [];
     }
