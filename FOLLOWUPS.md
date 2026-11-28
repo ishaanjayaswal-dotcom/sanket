@@ -19,4 +19,10 @@ From the S7 audit (AUDIT.md at 4c590e9). Each one is a named limit until it is f
 | T1-8 | tester T1 | The Interpret tab asks for the camera as soon as it opens | polish pass: ask on a tap |
 | T1-9 | tester T1 | Minutes round up to at least 1 per lesson | polish pass |
 | T1-10..17 | tester T1 | Nice: resume mid-lesson, streak-ended note, "2 days" grammar, first letter of the printed word, title focus box, Google Fonts on every visit, locked-lesson hint, "thankyou" search | Nice never blocks |
+| T3-5 | tester T3 | Sideways scroll at 320 px on speak, interpret and You | polish pass |
+| T3-6 | tester T3 | Landscape phone (844x390) uses the laptop layout; speak scrolls sideways | polish pass |
+| T3-7 | tester T3 | No offline support: reloading offline shows Chrome's error page | a service worker is new scope |
+| T3-8 | tester T3 | The hand finder is 10.6 MB from outside hosts; the camera was ready after 62.9 s on Fast 3G | the copy now says "up to a minute"; self-hosting the model is later |
+| T3-9 | tester T3 | ui_probe: 18 Should findings (15 text-size spread, 1 long line, 2 near-empty practice) | polish pass |
+| T3-10 | tester T3 | Dictionary chips at 320 px start off screen with no hint that they scroll | polish pass |
 | A17 | audit | `#/%ZZ` crashes the router; the microphone has no note that the browser may send speech away for recognition | small; queued right after the Must fixes |
