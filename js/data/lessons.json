@@ -1,0 +1,22 @@
+{
+ "categories": [
+  {"id": "greetings", "name": "Greetings"},
+  {"id": "school", "name": "At school"},
+  {"id": "family", "name": "Family"},
+  {"id": "questions", "name": "Questions"},
+  {"id": "numbers", "name": "Numbers"}
+ ],
+ "units": [
+  {"id": "u1", "title": "First words", "lessons": ["l1", "l2"]},
+  {"id": "u2", "title": "People and places", "lessons": ["l3", "l4"]},
+  {"id": "u3", "title": "Numbers", "lessons": ["l5", "l6"]}
+ ],
+ "lessons": [
+  {"id": "l1", "title": "Hello and Thank you", "unit": "u1", "signs": ["hello", "thank-you", "please", "sorry", "yes"]},
+  {"id": "l2", "title": "No, Good and Bad", "unit": "u1", "signs": ["no", "good", "bad", "help", "name"]},
+  {"id": "l3", "title": "At school", "unit": "u2", "signs": ["teacher", "school", "friend", "water", "food"]},
+  {"id": "l4", "title": "Family and questions", "unit": "u2", "signs": ["mother", "father", "what", "where", "how"]},
+  {"id": "l5", "title": "Numbers 1 to 5", "unit": "u3", "signs": ["one", "two", "three", "four", "five"]},
+  {"id": "l6", "title": "Numbers 6 to 10", "unit": "u3", "signs": ["six", "seven", "eight", "nine", "ten"]}
+ ]
+}

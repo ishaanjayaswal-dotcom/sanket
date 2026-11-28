@@ -1,0 +1,122 @@
+{
+ "hello": {
+  "bytes": 44967,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/H/Hello.mp4"
+ },
+ "thank-you": {
+  "bytes": 48704,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/T/Thank_You.mp4"
+ },
+ "sorry": {
+  "bytes": 73177,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/S/Sorry.mp4"
+ },
+ "please": {
+  "bytes": 53939,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/P/Please.mp4"
+ },
+ "water": {
+  "bytes": 45228,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/W/Water.mp4"
+ },
+ "food": {
+  "bytes": 50718,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/F/Food.mp4"
+ },
+ "help": {
+  "bytes": 58049,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/H/Help.mp4"
+ },
+ "teacher": {
+  "bytes": 48869,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/T/Teacher.mp4"
+ },
+ "school": {
+  "bytes": 51028,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/S/School.mp4"
+ },
+ "mother": {
+  "bytes": 42252,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/M/Mother.mp4"
+ },
+ "father": {
+  "bytes": 53095,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/F/Father.mp4"
+ },
+ "friend": {
+  "bytes": 57376,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/F/Friend.mp4"
+ },
+ "yes": {
+  "bytes": 44059,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Y/Yes.mp4"
+ },
+ "no": {
+  "bytes": 49981,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/N/No.mp4"
+ },
+ "good": {
+  "bytes": 44488,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/G/Good.mp4"
+ },
+ "bad": {
+  "bytes": 38259,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/B/Bad.mp4"
+ },
+ "name": {
+  "bytes": 57541,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/N/Name.mp4"
+ },
+ "what": {
+  "bytes": 35649,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/W/What.mp4"
+ },
+ "where": {
+  "bytes": 53179,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/W/Where.mp4"
+ },
+ "how": {
+  "bytes": 471284,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/H/How_%28Explanation%29.mp4"
+ },
+ "one": {
+  "bytes": 35465,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/1_One.mp4"
+ },
+ "two": {
+  "bytes": 32630,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/2_Two.mp4"
+ },
+ "three": {
+  "bytes": 38362,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/3_Three.mp4"
+ },
+ "four": {
+  "bytes": 41970,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/4_Four.mp4"
+ },
+ "five": {
+  "bytes": 43015,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/5_Five.mp4"
+ },
+ "six": {
+  "bytes": 38691,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/6_Six.mp4"
+ },
+ "seven": {
+  "bytes": 36137,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/7_Seven.mp4"
+ },
+ "eight": {
+  "bytes": 39728,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/8_Eight.mp4"
+ },
+ "nine": {
+  "bytes": 42051,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/9_Nine.mp4"
+ },
+ "ten": {
+  "bytes": 35936,
+  "source": "https://huggingface.co/datasets/silentone0725/Indian_Sign_Language_Data.gov_Rencoded/resolve/main/Numbers/10_Ten.mp4"
+ }
+}
