@@ -12,7 +12,7 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   reporter: [["list"]],
-  webServer: { command: "python3 -m http.server 8790 --bind 127.0.0.1", url: "http://127.0.0.1:8790/",
+  webServer: { command: "python3 -I tools/serve.py 8790", url: "http://127.0.0.1:8790/",
     reuseExistingServer: true },
   use: { baseURL: "http://127.0.0.1:8790/", channel: "chrome", permissions: ["camera", "microphone"],
     launchOptions: { args: fakeCam } },

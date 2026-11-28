@@ -9,9 +9,7 @@ const results = JSON.parse(readFileSync(new URL("../js/data/results.json", impor
 const cameraCount = signs.filter((s) => s.check === "camera").length;
 const withShots = !!process.env.SHOTS;
 
-// The stock `python3 -m http.server` the config starts resets connections (net::ERR_CONNECTION_RESET on app.js or
-// a stylesheet) when 8 tests load at once. That is the test server, not the app, so a failed test is retried twice.
-test.describe.configure({ retries: 2 });
+// No retries: the reset flake came from the test server's queue of 5; tools/serve.py fixes it (queue 256).
 
 function track(page) {
   const errors = [];
