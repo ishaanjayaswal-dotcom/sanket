@@ -69,7 +69,7 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
     const s = Math.max(W / vw, H / vh);
     const ox = (W - vw * s) / 2; const oy = (H - vh * s) / 2;
     const mirror = state.facing === 'user';
-    const at = (p) => [mirror ? W - (ox + p[0] * vw * s) : ox + p[0] * vw * s, oy + p[1] * vh * s];
+    const at = (p) => [mirror ? W - (ox + p[0] * vh * s) : ox + p[0] * vh * s, oy + p[1] * vh * s]; // x is in height units (landmarks.js)
     g.lineWidth = 3; g.lineCap = 'round';
     for (const h of hands) {
       const pts = h.points.map(at);

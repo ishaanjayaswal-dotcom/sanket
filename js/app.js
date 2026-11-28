@@ -51,18 +51,25 @@ const hasNumber = (x) => typeof x === 'number' && Number.isFinite(x);
 export function applyCameraReadiness(signs, templates, thresholds) {
   const t = templates && typeof templates === 'object' ? templates : {};
   const th = thresholds && typeof thresholds === 'object' ? thresholds : {};
-  const people = new Set();
+  // Same rules as the matcher (js/engine/match.js limits() and prepare()): an example counts only if it has frames,
+  // and a limit only if it is a real calibration (got > 0, close >= got, not marked uncalibrated).
+  let people = Infinity; // the fewest people behind any one camera sign, so "from N people" is true of every sign
   let examples = 0;
   for (const s of signs) {
     s.plannedCheck = s.plannedCheck || s.check;
-    const list = Array.isArray(t[s.id]) ? t[s.id].filter((e) => e && typeof e === 'object') : [];
-    const calibrated = th[s.id] && hasNumber(th[s.id].got) && hasNumber(th[s.id].close);
+    const list = Array.isArray(t[s.id])
+      ? t[s.id].filter((e) => e && typeof e === 'object' && Array.isArray(e.frames) && e.frames.length > 0) : [];
+    const l = th[s.id];
+    const calibrated = !!(l && !l.uncalibrated && hasNumber(l.got) && hasNumber(l.close) && l.got > 0 && l.close >= l.got);
     const ready = s.plannedCheck === 'camera' && list.length > 0 && calibrated;
     s.check = ready ? 'camera' : 'watch';
-    if (ready) { examples += list.length; for (const e of list) if (e.person) people.add(String(e.person)); }
+    if (ready) {
+      examples += list.length;
+      people = Math.min(people, new Set(list.filter((e) => e.person).map((e) => String(e.person))).size);
+    }
   }
   const cameraSigns = signs.filter((s) => s.check === 'camera');
-  return { cameraSigns, cameraCount: cameraSigns.length, people: people.size, examples };
+  return { cameraSigns, cameraCount: cameraSigns.length, people: Number.isFinite(people) ? people : 0, examples };
 }
 
 /** Everything screens read about signs and lessons. Counts are computed here, never typed in a screen. */

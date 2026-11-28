@@ -55,7 +55,7 @@ export function drawHands(canvas, video, list, colour = HAND_COLOUR.live) {
   const k = Math.max(w / vw, h / vh);
   const ox = (w - vw * k) / 2;
   const oy = (h - vh * k) / 2;
-  const at = (p) => [ox + p[0] * vw * k, oy + p[1] * vh * k];
+  const at = (p) => [ox + p[0] * vh * k, oy + p[1] * vh * k]; // x arrives in height units (landmarks.js scales it by width/height)
   for (const hand of list || []) {
     g.lineWidth = 4;
     g.lineCap = 'round';
