@@ -26,11 +26,13 @@ const NEXT = "#/lesson/l1/1";
 const out = `${root}test-results/camera-real-table.txt`;
 mkdirSync(`${root}test-results`, { recursive: true });
 
-// camera clip -> signs practised against it (its own sign first, then the wrong ones)
-const WRONG = {
-  hello: ["water"], water: ["hello"], "thank-you": ["please"], please: ["food"], food: ["yes"], yes: ["no"],
-  no: ["good"], good: ["bad"], bad: ["one"], one: ["two"], two: ["three"], three: ["two", "one"],
+// camera clip -> signs practised against it (its own sign first, then the wrong ones). A watch-only sign has no camera
+// practice (no Start button), so only camera signs are practised; Food, Bad and Three went watch only (DECISIONS 18, 19).
+const WRONG_LIST = {
+  hello: ["water"], water: ["hello"], "thank-you": ["please"], please: ["thank-you"], food: ["yes"], yes: ["no"],
+  no: ["good"], good: ["one"], bad: ["one"], one: ["two"], two: ["one"], three: ["two", "one"],
 };
+const WRONG = Object.fromEntries(Object.entries(WRONG_LIST).map(([k, v]) => [k, v.filter((id) => camera.includes(id))]));
 const PHONE = new Set(["water", "hello"]);
 
 for (const cam of camera) {
