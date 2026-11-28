@@ -8,7 +8,9 @@ export default defineConfig({
   testDir: "journeys",
   testMatch: /.*\.spec\.mjs/,
   timeout: 60000,
-  fullyParallel: true,
+  // Two workers: python's static server drops connections (ERR_CONNECTION_RESET) under 6 parallel browsers.
+  workers: 2,
+  retries: 0,
   reporter: [["list"]],
   webServer: { command: "python3 -m http.server 8790 --bind 127.0.0.1", url: "http://127.0.0.1:8790/",
     reuseExistingServer: true },
