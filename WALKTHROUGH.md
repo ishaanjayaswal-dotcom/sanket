@@ -34,9 +34,11 @@ the quick quiz, and step 10 is "Lesson done" (`DECISIONS.md`, build choice 5). T
 we re-encoded them to 480p H.264 so Android and Firefox can play them (`DECISIONS.md`, build choice 2; measured with
 `du` on `clips/*.mp4`).
 
-The camera signs are Hello, Thank you, Please, Water, Yes, Good, One and Two. That is 8 of 30 (`js/data/signs.json`).
-Each has 7 stored takes, so 56 active examples in all (`js/data/templates.json`; it also holds No's 7 takes, which are
-unused now that No is watch only).
+The camera signs are Hello, Thank you, Please and Yes. That is 4 of 30 (`js/data/signs.json`). Water, Good, One and Two
+are watch only in this cut: every example of them so far is one signer (the ISLRTC clip) and they were not tested on anyone
+else.
+Each camera sign has 7 stored takes, so 28 active examples in all (`js/data/templates.json`; it also holds the 7 takes each
+of No, Water, Good, One and Two, which are unused now that those signs are watch only).
 
 **A judge might ask: "Where do your clips come from, and can you use them?"**
 Say: "They are from the ISLRTC dictionary, published by the Government of India on data.gov.in, and deaf signers sign
@@ -122,11 +124,11 @@ dividing by palm size removes both. What is left is the shape."
 
 **What it does.** It has two paths, one for still signs and one for moving signs.
 
-**Still signs (Good, One, Two).** Each live frame is compared with every stored example, using that example's best
+**Still signs (none are camera signs in this cut; Good, One and Two were).** Each live frame is compared with every stored example, using that example's best
 frame. The app takes the 3 nearest examples (`K_NEAREST` is 3) and averages their distances. The take's score is the
 median frame's score. That is "nearest neighbours": the sign is judged by its closest known examples.
 
-**Moving signs (Hello, Thank you, Please, Water, Yes, No).** Signing speed changes, so the app lines the frames up with
+**Moving signs (Hello, Thank you, Please, Yes; Water and No were camera signs before).** Signing speed changes, so the app lines the frames up with
 **DTW** (dynamic time warping: it stretches and squeezes time to find the best match between two sequences). Details:
 
 - Every take is resampled to 30 frames (`DTW_FRAMES` in `js/engine/dtw.js`).
@@ -149,7 +151,7 @@ still, or a sign played backwards, is still wrong in every window (`tests/match.
 
 **A judge might ask: "Is this machine learning?"**
 Say: "It is a comparison, not a trained network. We keep recorded examples, measure how far your hand is from them, and
-set limits by testing. The benefit is that I can explain every number. The cost is that it only knows the 8 signs we have
+set limits by testing. The benefit is that I can explain every number. The cost is that it only knows the 4 signs we have
 examples for."
 
 ---
@@ -175,17 +177,19 @@ A sign that cannot be told apart from another sign is marked uncalibrated and is
 
 **Worked example (`js/data/thresholds.json`).** Hello has `got` 0.3 and `close` 0.514. The closest other sign is 0.645
 away, but Hello played backwards lands at 0.515, so that is what holds `close` down. Two has `got` 0.18 and `close`
-0.36, and its closest other sign is 0.458 away. Water has `got` 0.17 (0.6 times its closest backwards take, 0.284). When
-we left one take out at a time: 54 of 56 takes reached "Got it" and 2 reached "Close", one Water take and one Yes take
-(`eval/thresholds.json`, `heldOutGot` and `heldOutClose`). Water's own live clip read "Close" once in 9 laptop runs
-(.181 against .170), the price of keeping a backwards Water out (`RESULT-F4.md`).
+0.36, and its closest other sign is 0.458 away (Two is watch only in this cut, so this shows how the limits were set, not a
+live check). Water has `got` 0.17 (0.6 times its closest backwards take, 0.284); it is watch only now too. When we left
+one take out at a time, for the 4 camera signs: 27 of 28 takes reached "Got it" and 1 reached "Close", a Yes take (sum of
+`heldOutGot` and `heldOutClose` for hello, thank-you, please and yes in `eval/thresholds.json`). With all 8 signs it was
+54 of 56; the file was not made again for this cut. Water's own live clip read "Close" once in 9 laptop runs (.181 against
+.170), the price of keeping a backwards Water out (`RESULT-F4.md`).
 
-**Read this part honestly.** All 56 examples are from one signer, the ISLRTC clip. So "54 of 56" says how well the
+**Read this part honestly.** All 28 examples are from one signer, the ISLRTC clip. So "27 of 28" says how well the
 signer's own takes match each other. It does not say how a stranger will score. Strangers will score worse
 (`DECISIONS.md`, decision 14). The stranger test is not measured.
 
 **A judge might ask: "How accurate is it?"**
-Say: "On the examples from the clip's own signer, 54 of 56 held-out takes got 'Got it' and 2 got 'Close'. I have not tested a stranger or
+Say: "On the examples from the clip's own signer, 27 of 28 held-out takes got 'Got it' and 1 got 'Close'. I have not tested a stranger or
 a second person yet, so I cannot give you an accuracy for real users. That is the next thing to measure."
 
 ---

@@ -81,8 +81,8 @@ test("practice: fake camera shows no hands, so it says I can't see your hands (n
 test("practice: Try again after I can't see your hands runs the count again", async ({ page }) => {
   test.setTimeout(150000);
   const errors = watchErrors(page);
-  await page.route("**/js/data/templates.json", (r) => r.fulfill({ contentType: "application/json", body: templatesFor("water") }));
-  await page.goto(practiceUrl("water"));
+  await page.route("**/js/data/templates.json", (r) => r.fulfill({ contentType: "application/json", body: templatesFor("hello") }));
+  await page.goto(practiceUrl("hello"));
   await page.getByRole("button", { name: /^Start/ }).click({ timeout: MODEL_WAIT });
   await expect(page.locator('[data-result="cannot-see"]')).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: /Try again/ }).click();
@@ -193,7 +193,7 @@ test("record: camera refused shows the blocked state", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
   });
-  await page.goto("#/record/water");
+  await page.goto("#/record/hello");
   await expect(page.locator('[data-problem="camera-denied"]')).toBeVisible({ timeout: 20000 });
   await shot(page, "record-refused");
   expect(errors).toEqual([]);

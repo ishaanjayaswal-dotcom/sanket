@@ -55,9 +55,10 @@ const sources = (id) => [
 
 test('setup: the reader reads every camera sign, at least 5 of them moving', () => {
   // 8 and 5 since No went to watch only (RESULT-F4.md: its own clip could not reach Got it under a limit that keeps
-  // No-backwards out)
-  assert.ok(camera.length >= 8, `${camera.length} camera signs`);
-  assert.ok(moving.length >= 5, `${moving.length} moving camera signs`);
+  // No-backwards out). The 4-sign cut (Hello, Thank you, Please, Yes) moves Water, Good, One and Two to watch only:
+  // 4 camera signs, all moving. Every one of them is still tested below, so the per-sign checks are not weaker.
+  assert.ok(camera.length >= 4, `${camera.length} camera signs`);
+  assert.ok(moving.length >= 4, `${moving.length} moving camera signs`);
   for (const s of camera) assert.ok(templates[s.id] && thresholds[s.id] && thresholds[s.id].got > 0, s.id);
   // the window holds a whole recorded take of every moving sign but Please (56 to 66 frames, scored on its best part)
   for (const s of moving.filter((x) => x.id !== 'please')) {

@@ -39,13 +39,13 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 - **Learn:** 30 signs (20 words and the numbers 1 to 10) in 6 lessons of 5 signs. Each sign is a real ISLRTC clip with a
   slow button, replay and written hand notes.
 - **Quick check:** after the clips, a quiz. The word printed on each clip is covered so it does not give the answer away.
-- **Camera check:** 8 of the 30 signs: Hello, Thank you, Please, Water, Yes, Good, One and Two. The camera finds 21
-  points on each hand and compares them with stored examples (7 takes per sign, 56 in all). It answers in three bands.
+- **Camera check:** 4 of the 30 signs: Hello, Thank you, Please and Yes. The camera finds 21
+  points on each hand and compares them with stored examples (7 takes per sign, 28 in all). It answers in three bands.
   If it cannot see your hands it says "I can't see your hands" and does not mark you wrong. Each limit is also set so a
   moving sign played backwards, or a hand held still, does not read "Got it".
 - **Interpret, you speak and it signs:** type or speak a sentence. It drops small words, puts the question word last and
   plays a clip for each word it has. A word with no clip shows as plain text.
-- **Interpret, they sign and it reads:** the camera reads one of the 8 camera signs. It writes a word only on a sure
+- **Interpret, they sign and it reads:** the camera reads one of the 4 camera signs. It writes a word only on a sure
   "Got it". Otherwise it asks "Was it X?" or "Was it X or Y?" and waits for your tap.
 - **Dictionary, You page, progress:** search the 30 signs. Your streak and checked signs are saved on your device only.
 - **Record page:** records new examples in the browser and downloads them as a file.
@@ -55,7 +55,8 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 - It does not see your face or body, and both are part of a sign.
 - It cannot follow fast two-hand signs where the hands touch or cross.
 - It has no letters, because there are no letter clips.
-- It checks only 8 of 30 signs. Bad, Three, Food and No were planned for the camera and moved to watch only, because the
+- It checks only 4 of 30 signs. Water, Good, One and Two are watch only in this cut: every example of them so far is one
+  signer (the ISLRTC clip) and they were not tested on anyone else. Bad, Three, Food and No were planned for the camera and moved to watch only, because the
   check could not be trusted for them (No: a limit that keeps No played backwards out read No's own clip "Got it" only
   1 time in 4, `RESULT-F4.md`). The reasons are in [WALKTHROUGH.md](WALKTHROUGH.md).
 - It does not read sentences or signs it was not shown.
@@ -89,7 +90,7 @@ What was measured, and what was not.
 |---|---|---|
 | Automatic tests | 170 pass, 0 fail, 10 files | `npm test`, run at `cba83d3` |
 | Whole browser suite | 81 passed, 11 skipped, 0 failed | `npm run journeys`, run at `cba83d3` |
-| Held-out examples: leave one take out, score it against the rest | 54 of 56 "Got it", 2 "Close" (one Water, one Yes) | `eval/thresholds.json`, from `node eval/thresholds.mjs` |
+| Held-out examples: leave one take out, score it against the rest (4 camera signs) | 27 of 28 "Got it", 1 "Close" (a Yes take) | `eval/thresholds.json`, sum of `heldOutGot` for hello, thank-you, please, yes (the file was made with 8 signs: 54 of 56) |
 | First page load on a phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
 | Camera ready on simulated Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
@@ -99,15 +100,16 @@ What was measured, and what was not.
 | Speed on a phone (target 15 frames a second) | **not measured** | `js/data/results.json` |
 | 10 test sentences for speak to sign | **not run as a table** | `js/data/results.json` |
 
-Read the "54 of 56" with care. All 56 examples come from one signer: the ISLRTC clip, 7 takes per sign for 8 signs
+Read the "27 of 28" with care. All 28 examples come from one signer: the ISLRTC clip, 7 takes per sign for 4 signs
 (`eval/recordings/`). It says how well that signer's own takes match each other. It does not say how a stranger will
 score, and strangers will score worse (`DECISIONS.md`, decision 14). When recordings from at least two more people are
 added, the same command switches to leave-one-person-out and gives a stranger number. Calibration now also scores every
 moving take played backwards and held still, and keeps "Got it" under the closest of them.
 
 A fake-camera journey (`journeys/camera-real.spec.mjs`) plays each sign's own clip into the camera, then into the
-camera while practising a different sign. In a laptop run at `b0725df`, all 8 own clips read "Got it" and all 8 wrong
-signs read "Try again" (16 of 16 passed). Water's own clip read "Close" once in 9 laptop runs (.181 against a "Got it"
+camera while practising a different sign. In a laptop run at `b0725df`, when 8 signs had the camera check, all 8 own clips
+read "Got it" and all 8 wrong signs read "Try again" (16 of 16 passed). That run is not repeated for the 4-sign cut: it
+needs the clip files from `sh eval/make_y4m.sh`, and the journey now lists only the 4 camera signs. Water's own clip read "Close" once in 9 laptop runs (.181 against a "Got it"
 limit of .170), because the limit was tightened to keep a backwards Water out (`RESULT-F4.md`). The earlier "9 of 9"
 was 9 signs at an older commit and does not apply now.
 

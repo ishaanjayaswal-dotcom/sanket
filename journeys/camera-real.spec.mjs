@@ -7,7 +7,7 @@
 //   Negative case : practise sign Y while the camera plays X's clip -> expect NOT "Got it".
 // Timing: Chrome loops the file from the moment the camera opens. The test clicks Start so the 2 s capture begins when
 // the loop is PRE_LEAD s into the file (just before the hands come in), the way a signer starts at the end of the 3-2-1.
-// Phone width runs only the water/hello cases (a full table is the laptop run); `CAMERA_REAL_ALL=1` runs all at phone too.
+// Phone width runs only the hello/yes cases (a full table is the laptop run); `CAMERA_REAL_ALL=1` runs all at phone too.
 import { test, expect, chromium } from "@playwright/test";
 import { readFileSync, appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -27,14 +27,15 @@ const out = `${root}test-results/camera-real-table.txt`;
 mkdirSync(`${root}test-results`, { recursive: true });
 
 // camera clip -> signs practised against it (its own sign first, then the wrong ones). A watch-only sign has no camera
-// practice (no Start button), so only camera signs are practised; Food, Bad, Three and No are watch only (DECISIONS 18, 19; RESULT-F4).
-// Yes keeps "good" as its wrong sign now that "no" is filtered out (AUDIT-r3 D4).
+// practice (no Start button), so only camera signs are practised. Watch only: Food, Bad, Three and No (DECISIONS 18, 19;
+// RESULT-F4) and, in the 4-sign cut, Water, Good, One and Two (one signer, never tested on anyone else).
+// Each camera sign keeps one other camera sign as its wrong sign (the list is filtered to signs.json).
 const WRONG_LIST = {
-  hello: ["water"], water: ["hello"], "thank-you": ["please"], please: ["thank-you"], food: ["yes"], yes: ["no", "good"],
-  no: ["good"], good: ["one"], bad: ["one"], one: ["two"], two: ["one"], three: ["two", "one"],
+  hello: ["yes"], "thank-you": ["please"], please: ["thank-you"], food: ["yes"], yes: ["hello"],
+  no: ["yes"], bad: ["hello"], three: ["hello"],
 };
 const WRONG = Object.fromEntries(Object.entries(WRONG_LIST).map(([k, v]) => [k, v.filter((id) => camera.includes(id))]));
-const PHONE = new Set(["water", "hello"]);
+const PHONE = new Set(["yes", "hello"]);
 
 for (const cam of camera) {
   const meta = index[`${cam}${SUFFIX}`];

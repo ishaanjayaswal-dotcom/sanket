@@ -88,6 +88,9 @@ hands'. It never marks me wrong for that. And the video stays on my phone."
 **Facts:** 3-2-1 and about 2 s: `js/screens/practice.js` (`COUNT_FROM` 3, `CAPTURE_MS` 2000). Three bands and cannot-see:
 `js/engine/match.js`. Tip wording: `js/engine/tips.js`.
 
+**Only 4 signs have the camera check:** Hello, Thank you, Please and Yes. Demo one of those four. Water, Good, One and Two
+show clips only: their page has no "Try it on camera" button, and that is on purpose (section 7).
+
 **Caution:** a live demo can miss. Record two takes and keep the best, but do not fake the screen. If "Got it" does not
 show, say so and move on. A moving sign held still should not pass; `tests/match.test.mjs` checks that on made-up takes.
 
@@ -106,11 +109,11 @@ typing always works. Sanket drops small words and moves the question word to the
 BOOK, WHERE. It plays a clip for each word it has, and shows plain text for a word it does not. 'Interpret' is a helper.
 It is not a translator, and it says what it knows."
 
-**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 8
+**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 4
 signs it knows. It only writes a word when it is sure, and otherwise asks 'Was it A or B?' and waits for my tap."
 
 **Facts:** the gloss example was run on this repo (`js/engine/gloss.js`, `gloss("Where is your book?", signs)`). Speech
-goes to Google in Chrome: `docs/FACTS.md`, section 8. 8 camera signs: `js/data/signs.json`. Only a sure "Got it" writes a word: `js/engine/reader.js`, `decideRead`.
+goes to Google in Chrome: `docs/FACTS.md`, section 8. 4 camera signs: `js/data/signs.json`. Only a sure "Got it" writes a word: `js/engine/reader.js`, `decideRead`.
 
 ---
 
@@ -140,12 +143,15 @@ path: `js/engine/match.js`, `DECISIONS.md` decision 18.
 **Address:** `#/limits`
 
 **Say:**
-"Here is what it cannot do. It checks 8 of the 30 signs. It does not see your face or body, and those are part of a
-sign. It cannot follow fast two-hand signs. It has no letters. Bad, Three, Food and No are watch only: the finder cannot
-see the hand in Bad, Three looks like Two, Food reads Got it even when I hold my hand still, and No's own clip passed
-only 1 time in 4 once I made it reject No played backwards. And it is not a human interpreter."
+"Here is what it cannot do. It checks 4 of the 30 signs: Hello, Thank you, Please and Yes. It does not see your face or body, and those are part of a
+sign. It cannot follow fast two-hand signs. It has no letters. Water, Good, One and Two are watch only, because every
+example I have of them is one signer, the ISLRTC clip, and I have not tested them on anyone else. Bad, Three, Food and No
+are watch only too: the finder cannot see the hand in Bad, Three looks like Two, Food reads Got it even when I hold my
+hand still, and No's own clip passed only 1 time in 4 once I made it reject No played backwards. And it is not a human
+interpreter."
 
-**Facts:** 8 of 30: `js/data/signs.json`. Watch-only reasons: `DECISIONS.md`, decisions 16, 18 and 19; No: `RESULT-F4.md`. Everything else:
+**Facts:** 4 of 30: `js/data/signs.json`. Watch-only reasons: Water, Good, One and Two, one signer only and untested on
+anyone else (this cut); `DECISIONS.md`, decisions 16, 18 and 19 for the others; No: `RESULT-F4.md`. Everything else:
 `js/screens/limits.js`.
 
 ---
@@ -157,8 +163,8 @@ only 1 time in 4 once I made it reject No played backwards. And it is not a huma
 **Address:** `#/limits` (the "Our tests" table shows "Not run yet" for the rows that were not measured)
 
 **Say:**
-"The numbers I actually measured. 170 automatic tests pass. On the recorded examples, 54 of 56 held-out takes got 'Got
-it' and the other 2 got 'Close'. But all 56 are from one signer, the ISLRTC clip, so that is not a stranger test. The first page is 0.16 MB. The hand
+"The numbers I actually measured. 170 automatic tests pass. On the recorded examples, 27 of 28 held-out takes got 'Got
+it' and the other 1 got 'Close'. But all 28 are from one signer, the ISLRTC clip, so that is not a stranger test. The first page is 0.16 MB. The hand
 finder is a 10.6 MB download, and on slow 3G the camera took 63 seconds to be ready. And what I have not measured: a
 stranger signing, a second person signing, speed on a phone, and a full lesson on the live link. Those say 'not measured'."
 
@@ -166,7 +172,7 @@ stranger signing, a second person signing, speed on a phone, and a full lesson o
 |---|---|---|
 | Automatic tests | 170 pass, 0 fail (10 files) | `npm test` on this repo, run at `cba83d3` |
 | Whole browser suite | 81 passed, 11 skipped (phone runs of the fake camera), 0 failed | `npm run journeys`, run at `cba83d3` |
-| Held-out takes that got "Got it" | 54 of 56 (2 "Close": one Water, one Yes), one signer | `eval/thresholds.json` (sum of `heldOutGot`) |
+| Held-out takes that got "Got it" | 27 of 28 (1 "Close": a Yes take), one signer, the 4 camera signs | `eval/thresholds.json` (sum of `heldOutGot` and `heldOutClose` for hello, thank-you, please, yes; 27 and 1 of 28, from 7 + 7 + 7 + 6 "Got it" out of 7 each) |
 | First page load, phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, at `4c590e9` |
 | Camera ready on Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, at `4c590e9` |
@@ -178,9 +184,9 @@ stranger signing, a second person signing, speed on a phone, and a full lesson o
 | A full lesson on the live link | **not measured** | `js/data/results.json` is `null` |
 
 **Careful with one more number.** The fake-camera journey (`journeys/camera-real.spec.mjs`) plays each sign's own clip
-into the camera. In a laptop run at `b0725df`, all 8 own clips read "Got it" and all 8 wrong signs read "Try again". Say
-it only if you run the journey first and read the table yourself. Be honest about Water: its own clip read "Close" once
-in 9 laptop runs (.181 against .170). The older "9 of 9" in `AUDIT-r2.md` was 9 signs at an older commit, so skip it.
+into the camera. In a laptop run at `b0725df`, when 8 signs had the camera check, all 8 own clips read "Got it" and all 8 wrong signs read
+"Try again". The 4-sign cut has not had that run, so do not say it unless you run the journey first (`sh eval/make_y4m.sh`)
+and read the table yourself. Water is watch only now; its own clip read "Close" once in 9 laptop runs (.181 against .170). The older "9 of 9" in `AUDIT-r2.md` was 9 signs at an older commit, so skip it.
 
 **Also say it:** the independent code audit ends with 0 open Must findings. Round 3 (`AUDIT-r3.md`, at `cba83d3`)
 closed the backwards Water, the overlay and the "Close becomes a word" problems. Two more (the people count and the

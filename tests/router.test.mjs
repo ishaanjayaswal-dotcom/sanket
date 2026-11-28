@@ -172,36 +172,36 @@ test('A4: with no templates no sign is camera-checked, and every sign says watch
 const F = [[[0, 0, 0]]]; // one frame: enough for the readiness rule (the matcher's prepare() needs frames)
 
 test('A4: a camera sign needs BOTH examples and a calibrated limit', () => {
-  const d = dataFor({ water: [{ person: 'a', frames: F }], hello: [{ person: 'a', frames: F }] }, { water: { got: 0.2, close: 0.4 } });
-  assert.deepEqual(d.cameraSigns.map((s) => s.id), ['water']);
+  const d = dataFor({ please: [{ person: 'a', frames: F }], hello: [{ person: 'a', frames: F }] }, { please: { got: 0.2, close: 0.4 } });
+  assert.deepEqual(d.cameraSigns.map((s) => s.id), ['please']);
   assert.equal(d.cameraCount, 1);
 });
 
 test('A4: empty examples and zero or broken limits do not count, the same rule the matcher uses', () => {
   const d = dataFor(
-    { water: [{ person: 'a', frames: [] }], hello: [{ person: 'a', frames: F }], yes: [{ person: 'a', frames: F }], no: [{ person: 'a' }] },
-    { water: { got: 0.2, close: 0.4 }, hello: { got: 0, close: 0 }, yes: { got: 0.3, close: 0.2 }, no: { got: 0.2, close: 0.4 } },
+    { please: [{ person: 'a', frames: [] }], hello: [{ person: 'a', frames: F }], yes: [{ person: 'a', frames: F }], no: [{ person: 'a' }] },
+    { please: { got: 0.2, close: 0.4 }, hello: { got: 0, close: 0 }, yes: { got: 0.3, close: 0.2 }, no: { got: 0.2, close: 0.4 } },
   );
   assert.equal(d.cameraCount, 0);
   assert.equal(d.examples, 0);
-  const u = dataFor({ water: [{ person: 'a', frames: F }] }, { water: { got: 0.2, close: 0.4, uncalibrated: true } });
+  const u = dataFor({ please: [{ person: 'a', frames: F }] }, { please: { got: 0.2, close: 0.4, uncalibrated: true } });
   assert.equal(u.cameraCount, 0);
 });
 
 test('A4: the people count is the fewest people behind any one sign, so "from N people" holds for each sign', () => {
   const ex = (person) => ({ person, frames: F });
-  const th = { water: { got: 1, close: 2 }, hello: { got: 1, close: 2 } };
-  const uneven = dataFor({ water: [ex('a'), ex('b')], hello: [ex('c')] }, th);
+  const th = { please: { got: 1, close: 2 }, hello: { got: 1, close: 2 } };
+  const uneven = dataFor({ please: [ex('a'), ex('b')], hello: [ex('c')] }, th);
   assert.equal(uneven.people, 1);
   assert.doesNotMatch(limits.examplesText(uneven), /people/);
-  const three = dataFor({ water: [ex('a'), ex('b'), ex('c')], hello: [ex('a'), ex('b'), ex('c')] }, th);
+  const three = dataFor({ please: [ex('a'), ex('b'), ex('c')], hello: [ex('a'), ex('b'), ex('c')] }, th);
   assert.equal(three.people, 3);
   assert.match(limits.examplesText(three), /from at least 3 people/);
   // AUDIT-r3 A4: Water from 2 people, Hello from 3. The text must be true of both signs.
-  const twoThree = dataFor({ water: [ex('a'), ex('b')], hello: [ex('a'), ex('b'), ex('c')] }, th);
+  const twoThree = dataFor({ please: [ex('a'), ex('b')], hello: [ex('a'), ex('b'), ex('c')] }, th);
   assert.equal(twoThree.people, 2);
   assert.equal(limits.examplesText(twoThree), 'Recordings of each sign from at least 2 people.');
-  const one = dataFor({ water: [ex('islrtc')], hello: [ex('islrtc')] }, th);
+  const one = dataFor({ please: [ex('islrtc')], hello: [ex('islrtc')] }, th);
   assert.equal(one.people, 1);
   assert.equal(limits.examplesText(one), 'Recorded examples of each sign.');
   assert.doesNotMatch(limits.examplesText(dataFor({}, {})), /\d/);
