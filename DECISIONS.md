@@ -40,3 +40,4 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
     yet" on every screen that shows them.
 11. **Minutes** are the time from the lesson start to "Lesson done", between 1 and 30, added once per run. The daily
     goal is 10 minutes. One finished lesson a day keeps the streak.
+12. **Thresholds are `eval/thresholds.mjs`, not `thresholds.py`**, so the leave-one-person-out distance is match.js's own function, not a Python copy that could drift.

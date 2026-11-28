@@ -1,1 +1,59 @@
-/* Lane camera (S3): its own screens only. */
+/* Lane camera (S3): camera practice and the record page. Tokens and radii come from base.css. */
+
+/* the mirrored camera: video and hand drawing share one mirror so raw x lines up */
+.pcam,.rcam{background:#15191c}
+.pcam .feed,.rcam .feed,.pcam .hands,.rcam .hands{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.pcam .feed,.rcam .feed{object-fit:cover;background:#15191c}
+.pcam .hands,.rcam .hands{pointer-events:none}
+.pcam.off .feed,.rcam.off .feed{opacity:.15}
+.pcam .pip video,.rcam .pip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pcam .cpill.off .dot,.rcam .cpill.off .dot{background:#8D969C}
+.pcam .ctop,.rcam .ctop{z-index:2}
+.pcam .pip,.rcam .pip{left:12px;right:auto;z-index:2}
+
+/* the 3-2-1 */
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--head);font-weight:700;font-size:140px;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none;z-index:1}
+.cam.counting::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28);pointer-events:none}
+.cam.counting .count{z-index:3}
+.cam.capturing{box-shadow:inset 0 0 0 4px var(--gold)}
+
+/* capture progress, about 2 s */
+.capbar{height:14px;border-radius:var(--full);background:var(--sunk2);overflow:hidden;margin-top:16px}
+.capbar i{display:block;height:100%;width:100%;border-radius:var(--full);background:var(--teal);transform-origin:left;animation:capbar 2s linear forwards}
+@keyframes capbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.capbar i{animation:none}}
+
+.foot-msg{display:flex;align-items:center}
+.ffoot .in .grow{flex:1}
+.pdesk{min-height:120px}
+.pdesk .state{padding:22px}
+
+@media (max-width:700px){
+  .count{font-size:110px}
+  .ffoot .in .grow{display:none}
+  .ffoot .btn.quiet{height:44px}
+}
+
+/* record page */
+.rec-people{display:flex;flex-wrap:wrap;gap:8px}
+.rec-people button,.rec-picker button{min-height:44px;min-width:56px;padding:0 16px;border-radius:var(--r12);border:2px solid var(--line2);background:var(--surface);font-weight:700;font-size:15px;color:var(--ink)}
+.rec-people button[aria-pressed="true"],.rec-picker button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-deep)}
+.rec-picker{display:flex;flex-wrap:wrap;gap:8px}
+.rec-picker button{font-weight:600}
+.rec-picker button .n{font-size:12px;color:var(--ink2);margin-left:6px;font-weight:600}
+.takes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.take{border-radius:var(--r12);border:2px solid var(--line2);background:var(--surface);padding:10px 4px;text-align:center;font-size:13px;color:var(--ink2);display:grid;gap:2px;min-height:64px;align-content:center}
+.take b{font-family:var(--head);font-size:16px;color:var(--ink)}
+.take.done{border-color:var(--good);background:var(--good-soft);color:var(--good-ink)}
+.take.low{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-ink)}
+.take.now{border-color:var(--teal)}
+.take button{font-size:12px;font-weight:700;color:var(--teal-deep);text-decoration:underline;min-height:24px}
+.rec-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.rec-share{font-size:15px;margin-top:12px}
+.rec-wrap{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:start}
+.rec-wrap .rcam{aspect-ratio:4/3}
+@media (max-width:700px){
+  .rec-wrap{grid-template-columns:1fr;gap:16px}
+  .rec-wrap .rcam{aspect-ratio:1/1}
+  .takes{gap:6px}
+}
