@@ -6,6 +6,7 @@ import { normalise } from '../engine/normalise.js';
 import { recognise, seen, MIN_SEEN } from '../engine/match.js';
 import { speak, speakSupported } from '../engine/speech.js';
 import * as landmarks from '../engine/landmarks.js';
+import { decideRead, pendingExpired } from '../engine/reader.js';
 import { direction } from './speak.js';
 
 export const meta = { title: 'Interpret', tab: 'interpret' };
@@ -53,6 +54,7 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
   let lastWord = null; // {id, needGone}
   let alive = true;
   let token = 0;
+  let pendingAt = null; // when the camera last saw the pose behind state.pending (see engine/reader.js)
 
   const emit = () => { if (alive && onChange) onChange(state); };
 
@@ -80,34 +82,24 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
 
   function accept(id) {
     state.words.push(id);
-    state.pending = null; state.unknown = false;
+    state.pending = null; pendingAt = null; state.unknown = false;
     lastWord = { id, needGone: true };
     buf = [];
     cooldownUntil = performance.now() + COOLDOWN;
   }
 
   function read() {
-    if (state.phase !== 'running' || performance.now() < cooldownUntil || buf.length < MIN_FRAMES) return;
+    const now = performance.now();
+    if (state.pending && pendingExpired(pendingAt, now)) { state.pending = null; pendingAt = null; emit(); }
+    if (state.phase !== 'running' || now < cooldownUntil || buf.length < MIN_FRAMES) return;
     const frames = buf.slice(-WINDOW);
-    if (seen(frames) < MIN_SEEN) {
-      state.hands = false;
-      if (lastWord) lastWord.needGone = false;
-      emit();
-      return;
-    }
-    state.hands = true;
-    if (state.ready) {
-      const r = recognise(frames, rctx);
-      if (r.state === 'ok' && r.best) {
-        if (r.sure) {
-          if (!(lastWord && lastWord.id === r.best.signId && lastWord.needGone)) accept(r.best.signId);
-        } else if (r.best.band !== 'again' && r.second) {
-          state.pending = [r.best.signId, r.second.signId]; state.unknown = false;
-        } else if (r.best.band !== 'again') {
-          if (!(lastWord && lastWord.id === r.best.signId && lastWord.needGone)) accept(r.best.signId);
-        } else { state.unknown = true; }
-      } else if (r.state === 'not-ready') { state.ready = false; }
-    }
+    const lost = seen(frames) < MIN_SEEN;
+    if (lost && lastWord) lastWord.needGone = false;
+    const d = decideRead({ lost, ready: state.ready, result: lost || !state.ready ? null : recognise(frames, rctx), lastWord });
+    state.hands = d.hands;
+    if (d.notReady) state.ready = false;
+    if (d.accept) accept(d.accept);
+    else { state.pending = d.pending; pendingAt = d.pending ? now : null; state.unknown = d.unknown; }
     emit();
   }
 
@@ -117,43 +109,55 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
     paint(hands);
   }
 
-  function releaseStream() {
-    if (stream) { for (const t of stream.getTracks()) t.stop(); stream = null; }
-    if (video) video.srcObject = null;
+  // drop(s): stop one stream, and take it off the video only while the video still shows it. A start that was
+  // replaced drops only its own stream, so it can never switch off or blank the one that replaced it.
+  const dropped = new WeakSet();
+  function drop(s) {
+    if (!s) return;
+    if (!dropped.has(s)) { dropped.add(s); for (const t of s.getTracks()) t.stop(); }
+    if (stream === s) stream = null;
+    if (video && video.srcObject === s) video.srcObject = null;
   }
 
   async function open() {
     const mine = ++token;
+    const current = () => alive && mine === token;
+    drop(stream); // an earlier start that is still open ends here
+    let mineStream = null;
     state.phase = 'starting'; state.error = null; state.hands = null; emit();
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { const e = new Error('no camera api'); e.code = 'camera-missing'; throw e; }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        mineStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       } catch (err) {
         const e = new Error('camera');
         const n = err && err.name;
         e.code = n === 'NotAllowedError' || n === 'SecurityError' ? 'camera-denied' : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'camera-missing' : 'camera-failed';
         throw e;
       }
-      if (!alive || mine !== token) { releaseStream(); return; }
-      video.srcObject = stream; video.muted = true; video.playsInline = true;
+      if (!current()) { drop(mineStream); return; } // stale: stop its own tracks, leave the newer stream and the video alone
+      stream = mineStream;
+      video.srcObject = mineStream; video.muted = true; video.playsInline = true;
       try { await video.play(); } catch { /* autoplay is allowed for a muted camera */ }
+      if (!current()) { drop(mineStream); return; }
       await landmarks.start(video, onFrame);
-      if (!alive || mine !== token) { landmarks.stop(); releaseStream(); return; }
+      if (!current()) { drop(mineStream); return; } // whoever replaced this start already stopped the hand finder
       state.phase = 'running'; emit();
     } catch (err) {
-      if (!alive || mine !== token) return;
-      landmarks.stop(); releaseStream();
+      if (!current()) { drop(mineStream); return; } // a cancelled hand-finder start lands here; the owner cleans up its own
+      landmarks.stop(); drop(mineStream);
       state.phase = 'error'; state.error = (err && err.code) || 'camera-failed'; emit();
     }
   }
 
   function stopCamera(phase = 'off') {
     token += 1;
-    landmarks.stop(); releaseStream();
+    landmarks.stop(); drop(stream);
+    if (video) video.srcObject = null;
     buf = [];
     if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    state.phase = phase; state.hands = null;
+    // a guess about a pose the camera no longer sees must not stay clickable
+    state.phase = phase; state.hands = null; state.pending = null; pendingAt = null; state.unknown = false;
   }
 
   timer = setInterval(read, EVERY);
@@ -163,8 +167,13 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
     start: open,
     stop() { stopCamera('off'); emit(); },
     async flip() { state.facing = state.facing === 'user' ? 'environment' : 'user'; stopCamera('starting'); await open(); },
-    choose(id) { if (id) accept(id); else { state.pending = null; buf = []; cooldownUntil = performance.now() + 800; } emit(); },
-    clear() { state.words = []; state.pending = null; state.unknown = false; lastWord = null; emit(); },
+    choose(id) {
+      const offered = state.pending; // a tap on a button that is already gone (hands lost, a new pose) does nothing
+      if (!offered) return;
+      if (id) { if (offered.includes(id)) accept(id); } else { state.pending = null; pendingAt = null; buf = []; cooldownUntil = performance.now() + 800; }
+      emit();
+    },
+    clear() { state.words = []; state.pending = null; pendingAt = null; state.unknown = false; lastWord = null; emit(); },
     dispose() { alive = false; clearInterval(timer); stopCamera('off'); },
   };
 }

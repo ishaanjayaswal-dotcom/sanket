@@ -206,7 +206,7 @@ export function mount(root, ctx) {
     try {
       await hands.start(video, onFrame);
     } catch (err) {
-      if (alive) showProblem(err && err.code ? err.code : 'camera-failed');
+      if (alive && !(err && err.code === 'cancelled')) showProblem(err && err.code ? err.code : 'camera-failed'); // cancelled: a newer start owns the screen now
       return;
     }
     if (!alive) return;

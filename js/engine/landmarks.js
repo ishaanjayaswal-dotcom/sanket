@@ -36,7 +36,7 @@ const stamps = [];
 
 function fail(code, message, cause) {
   const e = new Error(message);
-  e.code = code; // "camera-denied" | "camera-missing" | "camera-failed" | "model-failed"
+  e.code = code; // "camera-denied" | "camera-missing" | "camera-failed" | "model-failed" | "cancelled"
   if (cause) e.cause = cause;
   return e;
 }
@@ -75,13 +75,13 @@ async function load() {
   return loading;
 }
 
-async function openCamera(el) {
-  if (el.srcObject) return; // the screen already attached a camera
+// Ask for the camera. Local: nothing is stored here, so a start that was replaced can still stop its own stream.
+async function acquireCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw fail('camera-missing', 'This browser has no camera access');
   }
   try {
-    ownedStream = await navigator.mediaDevices.getUserMedia({
+    return await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false,
     });
@@ -90,10 +90,23 @@ async function openCamera(el) {
     const missing = err && (err.name === 'NotFoundError' || err.name === 'OverconstrainedError');
     throw fail(denied ? 'camera-denied' : missing ? 'camera-missing' : 'camera-failed', 'The camera could not be opened', err);
   }
-  el.srcObject = ownedStream;
-  el.muted = true;
-  el.playsInline = true;
-  await el.play();
+}
+
+const stoppedStreams = new WeakSet(); // a stream is stopped once, however many owners try to release it
+
+function stopTracks(stream) {
+  if (!stream || stoppedStreams.has(stream)) return;
+  stoppedStreams.add(stream);
+  for (const t of stream.getTracks()) {
+    try { t.stop(); } catch (err) { /* already ended */ }
+  }
+}
+
+// release(stream, el): stop one stream and take it off the video, but only if the video still shows that stream.
+function release(stream, el) {
+  stopTracks(stream);
+  if (ownedStream === stream) ownedStream = null;
+  if (el && el.srcObject === stream) el.srcObject = null;
 }
 
 function readHands(result) {
@@ -141,13 +154,36 @@ function schedule() {
   }
 }
 
+// A start owns what it opened only while its token is still the current one. A replaced or cancelled start stops
+// the stream it opened itself and never touches the video or the stream of the start that replaced it.
+let token = 0;
+
 // start(videoEl, onFrame) -> Promise<{delegate: "GPU" | "CPU"}>. Rejects with an Error whose .code says why.
+// Code "cancelled": stop() or a newer start() came first; the camera this start opened is already off.
 export async function start(el, onFrame) {
   stop();
+  const mine = ++token;
+  const current = () => mine === token;
   videoEl = el;
   handler = onFrame;
-  await openCamera(el);
-  await load();
+  let opened = null;
+  try {
+    if (!el.srcObject) { // when the screen already attached a camera, the screen owns it
+      opened = await acquireCamera();
+      if (!current()) throw fail('cancelled', 'The camera start was replaced');
+      ownedStream = opened;
+      el.srcObject = opened;
+      el.muted = true;
+      el.playsInline = true;
+      await el.play();
+      if (!current()) throw fail('cancelled', 'The camera start was replaced');
+    }
+    await load();
+    if (!current()) throw fail('cancelled', 'The camera start was replaced');
+  } catch (err) {
+    release(opened, el); // a failed or stale start stops only its own stream
+    throw err;
+  }
   running = true;
   lastVideoTime = -1;
   stamps.length = 0;
@@ -155,8 +191,10 @@ export async function start(el, onFrame) {
   return { delegate: delegateUsed };
 }
 
-// stop(): stop looking. Turns off the camera only if start() opened it.
+// stop(): stop looking. Turns off the camera only if start() opened it. Safe to call again and again; it also
+// cancels a start that is still waiting for the permission prompt or the hand finder.
 export function stop() {
+  token += 1;
   running = false;
   if (timer != null && videoEl) {
     try {
@@ -167,11 +205,7 @@ export function stop() {
     }
   }
   timer = null;
-  if (ownedStream) {
-    for (const t of ownedStream.getTracks()) t.stop();
-    if (videoEl && videoEl.srcObject === ownedStream) videoEl.srcObject = null;
-    ownedStream = null;
-  }
+  if (ownedStream) release(ownedStream, videoEl);
   handler = null;
 }
 
