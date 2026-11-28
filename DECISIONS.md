@@ -101,3 +101,11 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
 21. **recognise() drops "again" candidates first (AUDIT A6).** Only signs inside their own range can be best or
     second. One sign inside its range (Got it or Close) is the answer and `sure` (each range sits under its closest
     other sign); two or more use the 1.25x / 0.15 rule; none gives best "again", second null, not sure.
+22. **A flipped Left/Right label is put back before the path is read.** The first camera-real run on the new engine
+    gave Hello's own clip Try again 0.839: the live hand finder flips the label on single frames, normalise() mirrors
+    those frames (shape and wrist x), and resampling then blended them into wrists near the middle of the picture.
+    Flipping the wrist x on every 3rd frame of a stored Hello take gave 3.243 (stored 0.088). `oneSide()` in match.js
+    mirrors back whole each frame on the take's minority side, before resampling (a left-handed take stays mirrored
+    as a whole), and one frame's path gap is capped at `PATH_CAP` = 2 x PATH_WEIGHT. After: every-3rd-frame flip
+    scores exactly the stored take (Hello 0.088, Thank you 0.065, Water 0.085); `tests/match.test.mjs` checks the
+    flipped score equals the clean one (the old order fails it: 1.288 against 0.051).

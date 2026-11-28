@@ -295,6 +295,19 @@ test('A1: the right movement at 0.6x speed, or smaller and elsewhere in the pict
   assert.equal(matchMoving(play(far), 'wave', wctx).band, 'got');
 });
 
+test('A1: the hand finder flipping Left/Right on single frames does not throw the path across the picture', () => {
+  // the label is wrong on every 6th frame (what the live finder does on the ISLRTC clips); the points are the same
+  const live = WAVE.map((f, i) => [{ label: i % 6 === 3 ? 'Left' : 'Right', points: f }]);
+  const r = matchMoving(live, 'wave', wctx);
+  const clean = matchMoving(WAVE.map((f) => [{ label: 'Right', points: f }]), 'wave', wctx);
+  // exactly the clean score: the flipped frames are fixed before resampling, so none is blended into its neighbours
+  assert.ok(Math.abs(r.dist - clean.dist) < 1e-4, `flipped ${r.band} ${r.dist.toFixed(4)} vs clean ${clean.dist.toFixed(4)}`);
+  assert.equal(r.band, clean.band);
+  // and a left-handed signer (every frame mirrored and labelled Left) still matches as a whole
+  const lefty = WAVE.map((f) => [leftOf(f)]);
+  assert.equal(matchMoving(lefty, 'wave', wctx).band, 'got');
+});
+
 test('A1: a "close" that is mostly the path says so in the tip', () => {
   // goes only 0.4 of the way (0.6 of the way is still "got": a smaller movement is still the sign)
   const short = WAVE.map((f, i) => scaledShifted(f, 1, (-0.18 * i) / 29, (0.144 * i) / 29));

@@ -90,6 +90,28 @@ export function withPath(vecs) {
   return { vecs: out, ok: true, size: Math.sqrt(ss / out.length) };
 }
 
+// oneSide(vecs) -> every frame mirrored the same way as the take's majority. normalise() mirrors a hand labelled
+// "Left" (every x of the shape and the wrist x); the hand finder flips that label on single frames, which mirrors the
+// shape and throws the wrist across the picture (and resampling would blend it into the frames around it). The
+// picture x itself is never negative, so the sign of the stored wrist x is the label: a frame on the minority side is
+// mirrored back whole (a left-handed take stays mirrored as a whole). Run it before resample().
+export function oneSide(vecs) {
+  let neg = 0;
+  let known = 0;
+  for (const v of vecs) {
+    if (v[POS] < 0) neg++;
+    if (v[POS] !== 0) known++;
+  }
+  const side = neg * 2 > known ? -1 : 1;
+  return vecs.map((v) => {
+    if (Math.sign(v[POS]) === side || v[POS] === 0) return v;
+    const c = Float32Array.from(v);
+    for (let i = 0; i < SHAPE_LEN; i += 3) c[i] = -c[i];
+    c[POS] = -c[POS];
+    return c;
+  });
+}
+
 // Frame distance for two path vecs: sqrt(shape distance^2 + (PATH_WEIGHT x wrist gap / size)^2), size = the
 // recording's path size (at least PATH_FLOOR). When the wrists follow the same path this is exactly the shape distance.
 export function motionDistance(a, b, len = SHAPE_LEN, size = 1) {
@@ -97,8 +119,11 @@ export function motionDistance(a, b, len = SHAPE_LEN, size = 1) {
   const p = pathGap(a, b, size);
   return Math.sqrt(shape * shape + p * p);
 }
+// One frame's path cost is capped at PATH_CAP, so one stray detection (a ghost hand, a wrong frame) cannot sink a take;
+// a hand held still costs about PATH_WEIGHT per frame, well under the cap.
+export const PATH_CAP = 2 * PATH_WEIGHT;
 function pathGap(a, b, size) {
-  return (PATH_WEIGHT * Math.hypot(a[POS] - b[POS], a[POS + 1] - b[POS + 1])) / Math.max(size, PATH_FLOOR);
+  return Math.min(PATH_CAP, (PATH_WEIGHT * Math.hypot(a[POS] - b[POS], a[POS + 1] - b[POS + 1])) / Math.max(size, PATH_FLOOR));
 }
 // The part of a frame pair's squared distance that is the path (for the tip).
 function pathShare(a, b, len, size) {
@@ -181,9 +206,9 @@ function scoreSign(a, signId, ctx, detail) {
   let usedPath = false;
   if (moving) {
     if (kept.length < 4) return { state: 'cannot-see', seen: share };
-    const live = withPath(resample(kept, DTW_FRAMES));
+    const live = withPath(resample(oneSide(kept), DTW_FRAMES));
     const rows = prep.recs.map((r) => {
-      if (!r.res) r.res = withPath(resample(r.vecs, DTW_FRAMES));
+      if (!r.res) r.res = withPath(resample(oneSide(r.vecs), DTW_FRAMES));
       const both = live.ok && r.res.ok; // the path counts only when both sides know it
       const size = r.res.size;
       const dist = both ? (x, y, len) => motionDistance(x, y, len, size) : vecDistance;
