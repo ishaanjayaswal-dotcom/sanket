@@ -24,7 +24,9 @@ export const OUT_APP = here('../js/data/thresholds.json');
 export const MIN_GENUINE = 3; // fewer held-out takes than this and the sign keeps the engine's default limits
 
 const round3 = (x) => Math.round(x * 1000) / 1000;
-const up3 = (x) => Math.ceil(x * 1000 - 1e-9) / 1000; // limits round up, so a take at the limit still passes
+// Limits round DOWN: rounding up would stretch "Got it" past the cap that keeps the closest other sign out.
+// The app uses exactly the number written, so what this table counts is what the runtime decides.
+const down3 = (x) => Math.floor(x * 1000 + 1e-9) / 1000;
 function percentile(sorted, p) {
   if (!sorted.length) return NaN;
   const i = Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1));
@@ -86,21 +88,41 @@ export const SINGLE_SPREAD = 3;
 export const SINGLE_CAP = 0.6;
 export const SINGLE_MAX = 0.3; // and never over this: 0.3 palm sizes apart is already a different hand shape
 
-/** Distances -> limits for one sign, or null when too few held-out takes. `single`: only one person recorded. */
+// A sign is UNCALIBRATED when its limits cannot keep it apart from the closest other sign: after the caps and rounding
+// down, "Got it" is 0 or not below that other sign, or fewer than half of its own held-out takes reach "Got it" (the
+// other sign sits inside its spread). It is written as {got: null, close: null, uncalibrated: true}, and the app does
+// not check it at all (match.js: not-ready; app.js: watch only). It never falls back to the engine defaults.
+export const MIN_OWN_GOT = 0.5;
+
+/**
+ * Distances -> limits for one sign: {got, close, impostorMin}, or {got: null, close: null, impostorMin,
+ * uncalibrated: true, why} when it cannot be told from another sign, or null when too few held-out takes.
+ * `single`: only one person recorded.
+ */
 export function limitsFor(genuine, impostor, { single = false } = {}) {
   if (genuine.length < MIN_GENUINE) return null;
   const g = genuine.slice().sort((a, b) => a - b);
   const imp = impostor.slice().sort((a, b) => a - b);
   const impMin = imp.length ? imp[0] : Infinity;
+  let got;
+  let close;
   if (single) {
-    const got = Math.min(Math.max(SINGLE_SPREAD * percentile(g, 0.9), DEFAULT_THRESHOLDS.got), SINGLE_CAP * impMin, SINGLE_MAX);
-    const close = Math.max(got * 1.3, Math.min(got * 2, impMin));
-    return { got: up3(got), close: up3(close), impostorMin: Number.isFinite(impMin) ? round3(impMin) : null };
+    got = Math.min(Math.max(SINGLE_SPREAD * percentile(g, 0.9), DEFAULT_THRESHOLDS.got), SINGLE_CAP * impMin, SINGLE_MAX);
+    close = Math.max(got * 1.3, Math.min(got * 2, impMin));
+  } else {
+    got = percentile(g, 0.9);
+    if (got > impMin * 0.9) got = impMin * 0.9;
+    close = Math.max(got * 1.3, Math.min(g[g.length - 1] * 1.1, impMin));
   }
-  let got = percentile(g, 0.9);
-  if (got > impMin * 0.9) got = impMin * 0.9;
-  const close = Math.max(got * 1.3, Math.min(g[g.length - 1] * 1.1, impMin));
-  return { got: up3(got), close: up3(close), impostorMin: Number.isFinite(impMin) ? round3(impMin) : null };
+  got = down3(got);
+  close = Math.max(down3(close), got);
+  const impostorMin = Number.isFinite(impMin) ? round3(impMin) : null;
+  const own = g.filter((d) => d <= got).length;
+  const why = !(got > 0) ? 'got rounds to 0'
+    : !(got < impMin) ? 'got is not below the closest other sign'
+      : own < MIN_OWN_GOT * g.length ? `only ${own} of ${g.length} own takes reach Got it` : null;
+  if (why) return { got: null, close: null, impostorMin, uncalibrated: true, why };
+  return { got, close, impostorMin };
 }
 
 export function compute(takes, signs, minSeen = MIN_SEEN) {
@@ -109,15 +131,18 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
   for (const id of Object.keys(rows).sort()) {
     const r = rows[id];
     const lim = limitsFor(r.genuine, r.impostor, { single: mode === 'take' });
+    const uncalibrated = !!(lim && lim.uncalibrated);
     const counts = { got: 0, close: 0, again: 0 };
-    const use = lim || DEFAULT_THRESHOLDS;
+    // counted with exactly the limits that are written (an uncalibrated sign is never accepted: all "again")
+    const use = uncalibrated ? { got: -1, close: -1 } : lim || DEFAULT_THRESHOLDS;
     for (const d of r.genuine) counts[bandFor(d, use)] += 1;
     out[id] = {
-      ...(lim ? { got: lim.got, close: lim.close } : { got: null, close: null }),
+      got: lim ? lim.got : null, close: lim ? lim.close : null,
       impostorMin: lim ? lim.impostorMin : null,
       takes: r.takes, people: r.people.size, heldOut: r.genuine.length, unseen: r.unseen,
       heldOutGot: counts.got, heldOutClose: counts.close, heldOutAgain: counts.again,
       defaults: !lim,
+      ...(uncalibrated ? { uncalibrated: true, why: lim.why } : {}),
     };
   }
   return { mode, signs: out };
@@ -126,7 +151,8 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
 export function table(result) {
   const head = ['sign', 'takes', 'people', 'held out', 'got', 'close', 'again', 'unseen', 'got<=', 'close<=', 'closest other'];
   const body = Object.entries(result.signs).map(([id, r]) => [id, r.takes, r.people, r.heldOut, r.heldOutGot, r.heldOutClose,
-    r.heldOutAgain, r.unseen, r.got ?? 'default', r.close ?? 'default', r.impostorMin ?? '-'].map(String));
+    r.heldOutAgain, r.unseen, r.uncalibrated ? 'UNCALIBRATED' : r.got ?? 'default', r.uncalibrated ? '-' : r.close ?? 'default',
+    r.impostorMin ?? '-'].map(String));
   const all = [head, ...body];
   const w = head.map((_, i) => Math.max(...all.map((row) => row[i].length)));
   const line = (row) => row.map((c, i) => (i === 0 ? c.padEnd(w[i]) : c.padStart(w[i]))).join('  ');
@@ -153,10 +179,13 @@ export function run(argv, log = console.log) {
   if (result.mode === 'take') log(`NOTE: only one person recorded, so one take at a time is left out and the limits use the one-person rule (${SINGLE_SPREAD} x the spread, under ${SINGLE_CAP} x the closest other sign). Strangers will score worse than this table. Add p1 to p3 recordings to eval/recordings/ and run again.`);
   log(table(result));
   const set = Object.entries(result.signs).filter(([, r]) => !r.defaults);
-  log(`${set.length} of ${Object.keys(result.signs).length} signs got limits; the rest keep the default (got ${DEFAULT_THRESHOLDS.got}, close ${DEFAULT_THRESHOLDS.close}).`);
+  const unc = set.filter(([, r]) => r.uncalibrated);
+  log(`${set.length - unc.length} of ${Object.keys(result.signs).length} signs got limits; the rest keep the default (got ${DEFAULT_THRESHOLDS.got}, close ${DEFAULT_THRESHOLDS.close}).`);
+  for (const [id, r] of unc) log(`UNCALIBRATED ${id}: ${r.why}; the app will not check it (watch only).`);
   if (o.write) {
     writeFileSync(o.evalOut, `${JSON.stringify(Object.fromEntries(Object.entries(result.signs).map(([id, r]) => [id, { ...r, mode: result.mode }])), null, 1)}\n`);
-    writeFileSync(o.appOut, `${JSON.stringify(Object.fromEntries(set.map(([id, r]) => [id, { got: r.got, close: r.close }])))}\n`);
+    // the app reads exactly these numbers (match.js limits()); an uncalibrated sign is written so, never as defaults
+    writeFileSync(o.appOut, `${JSON.stringify(Object.fromEntries(set.map(([id, r]) => [id, r.uncalibrated ? { got: null, close: null, uncalibrated: true } : { got: r.got, close: r.close }])))}\n`);
     log(`wrote ${o.evalOut} and ${o.appOut}`);
   }
   return result;

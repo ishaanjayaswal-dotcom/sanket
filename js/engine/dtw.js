@@ -1,5 +1,5 @@
 // Dynamic time warping over short sequences of vecs. Pure functions, no dependencies.
-import { vecDistance, VEC_LEN } from './normalise.js';
+import { vecDistance, SHAPE_LEN } from './normalise.js';
 
 export const DTW_FRAMES = 30;
 export const DTW_BAND = 6;
@@ -32,7 +32,8 @@ export function resample(seq, n = DTW_FRAMES) {
 // a, b: arrays of vecs. cost: mean frame distance along the cheapest path (palm sizes).
 // band: Sakoe-Chiba width in frames; len: how many numbers of each vec to compare (63 or 129).
 // path: list of [i, j] frame pairs, start to end. cost is Infinity when the band leaves no path.
-export function dtw(a, b, { band = DTW_BAND, len = VEC_LEN } = {}) {
+// dist(x, y, len): the frame distance; vecDistance (hand shape only) unless given (match.js adds the wrist path).
+export function dtw(a, b, { band = DTW_BAND, len = SHAPE_LEN, dist = vecDistance } = {}) {
   const n = a.length;
   const m = b.length;
   if (!n || !m) return { cost: Infinity, path: [] };
@@ -45,7 +46,7 @@ export function dtw(a, b, { band = DTW_BAND, len = VEC_LEN } = {}) {
     const jLo = Math.max(0, Math.ceil(centre - band));
     const jHi = Math.min(m - 1, Math.floor(centre + band));
     for (let j = jLo; j <= jHi; j++) {
-      const d = vecDistance(a[i], b[j], len);
+      const d = dist(a[i], b[j], len);
       let best = Infinity;
       let bl = 0;
       let bf = 0;

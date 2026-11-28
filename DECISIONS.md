@@ -72,3 +72,32 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
     Three. `normalise()` ignores the image's aspect ratio (x and z in width units, y in height units, passed raw from
     landmarks.js), and the references are 16:9 while a phone webcam is 4:3 or portrait: this needs a real-camera check
     with p1 to p3 before anyone trusts the limits.
+
+## S8 fix lane F3: the matching engine (28 Nov 2026)
+
+17. **Aspect is fixed at the source, x only.** `js/engine/landmarks.js` `readHands` multiplies every x by
+    `videoWidth / videoHeight` (head, commit 8404547) and `eval/clip_recordings.mjs` does the same for the reference
+    stills (width / height of the image the finder ran on: 16:9). `normalise()` stays aspect-free, so nothing scales
+    twice. The ISLRTC recordings, templates and limits were rebuilt from the scaled points.
+18. **Moving signs are judged on the wrist path too (AUDIT A1).** Each frame keeps its wrist-centred shape and also
+    stores where the wrist is (a 22nd point: wrist x, y and palm size). A moving sign's frame distance is
+    `sqrt(shape^2 + (PATH_WEIGHT x wrist gap / path size)^2)`, the path taken from the take's mean wrist position in its
+    median palm size, path size = the recording's RMS path, floored at 0.5 palm. PATH_WEIGHT 0.75 from a sweep of 0.5,
+    0.75 and 1.0 on the ISLRTC takes: at 0.5 Water reversed and Food held still still read Got it; at 1.0 No could not
+    be calibrated (under half its own takes reach Got it inside the 0.3 cap); 0.75 keeps every own take and the 0.6x
+    slow take at Got it and puts held-still and reversed at Close or Try again for Hello, Thank you, Please, Water,
+    Yes and No. **Food goes to watch only**: its fingers tap the mouth while the wrist stays put (path 0.27 to 0.33
+    palm, most of it the hand arriving), so a held hand still reads Got it (0.20 to 0.27 at 0.75, 0.25 at 1.0). The
+    limit was not widened or narrowed for it.
+19. **Bad and Three go to watch only** (`check: "watch"`, and `camera: false` so `tests/data.test.mjs` holds). Bad: the
+    finder cannot see the hand in the clip (decision 16). Three: inseparable from Two (decision 16). The camera count
+    follows from `signs.json`: 9 camera signs now.
+20. **Uncalibrated signs are not checked (AUDIT A5).** `eval/thresholds.mjs` rounds both limits down, never up, and
+    marks a sign uncalibrated when, after the caps, "Got it" is 0 or not below the closest other sign, or under half
+    of its own held-out takes reach "Got it". It is written to `js/data/thresholds.json` as
+    `{got: null, close: null, uncalibrated: true}`; `match.js` then returns `not-ready` (never the defaults) and
+    `js/app.js` shows it as watch only. A sign with no entry at all still uses the stated defaults. The table counts
+    use exactly the written numbers. On today's ISLRTC takes no camera sign is uncalibrated.
+21. **recognise() drops "again" candidates first (AUDIT A6).** Only signs inside their own range can be best or
+    second. One sign inside its range (Got it or Close) is the answer and `sure` (each range sits under its closest
+    other sign); two or more use the 1.25x / 0.15 rule; none gives best "again", second null, not sure.

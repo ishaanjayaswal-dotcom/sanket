@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 import { normalise, toVec, vecToPoints, vecDistance, handCount, VEC_LEN } from '../js/engine/normalise.js';
 import { dtw, resample } from '../js/engine/dtw.js';
 import { matchStill, matchMoving, recognise, seen, DEFAULT_THRESHOLDS } from '../js/engine/match.js';
+import * as M from '../js/engine/match.js';
+import * as N from '../js/engine/normalise.js';
+const POS = N.POS ?? 129; // namespace reads, so this file also runs against the engine before A1 (the before/after report)
+const PATH_TIP = M.PATH_TIP;
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/points.json', import.meta.url)));
 
@@ -99,7 +103,7 @@ const ctx = {
 const still = (rawHand, id, c = ctx) => matchStill(normalise([rawHand]), id, c);
 
 // ---------- normalise ----------
-test('normalise: wrist at 0,0,0, palm size 1, vec length 129, empty gives zeros', () => {
+test('normalise: wrist at 0,0,0, palm size 1, vec length 132 (shape + where the hand is), empty gives zeros', () => {
   const v = normalise([right(H.flat)]);
   assert.equal(v.length, VEC_LEN);
   assert.deepEqual([v[0], v[1], v[2]], [0, 0, 0]);
@@ -113,6 +117,11 @@ test('normalise: stored template points round-trip through vecToPoints and toVec
   const v = normalise([right(H.point)]);
   const back = toVec(vecToPoints(v));
   assert.ok(vecDistance(v, back) < 1e-3);
+  // A1: where the hand is in the picture survives storage (a 22nd point), so a moving template keeps its path
+  const moved = toVec(vecToPoints(normalise([right(scaledShifted(H.point, 1, 0.2, -0.1))])));
+  assert.equal(vecToPoints(v).length, 22);
+  assert.ok(Math.abs(moved[POS] - back[POS] - 0.2) < 1e-3 && Math.abs(moved[POS + 1] - back[POS + 1] + 0.1) < 1e-3);
+  assert.ok(vecDistance(moved, back) < 1e-3, 'the hand shape distance ignores where the hand is');
 });
 
 // ---------- still signs ----------
@@ -250,6 +259,50 @@ test('a similar movement is no better than "close" (ripple against grab)', () =>
   assert.notEqual(r.band, 'got');
 });
 
+// ---------- A1: a moving sign is judged on where the hand goes, not only its shape ----------
+// "wave": an open hand that travels diagonally across the picture, shape unchanged (the audit's synthetic Hello)
+const WAVE = Array.from({ length: 30 }, (_, i) => scaledShifted(H.flat, 1, (0.3 * i) / 29, (-0.24 * i) / 29));
+const wctx = {
+  templates: { wave: movingRecordings(WAVE, 1100), flat: stillRecordings(H.flat, 1200) },
+  thresholds: { wave: { got: 0.15, close: 0.4 }, flat: { got: 0.12, close: 0.35 } },
+  signs: [{ id: 'wave', moving: true, hands: 1, camera: true }, { id: 'flat', moving: false, hands: 1, camera: true }],
+};
+const play = (seq) => seq.map((f) => [right(f)]);
+
+test('A1: the open hand moving along the path gives "got"', () => {
+  assert.equal(matchMoving(play(WAVE), 'wave', wctx).band, 'got');
+});
+
+test('A1: the same open hand held still is not "got" against a moving template (start, middle or end of the path)', () => {
+  for (const at of [0, 15, 29]) {
+    const r = matchMoving(play(Array(30).fill(WAVE[at])), 'wave', wctx);
+    assert.equal(r.state, 'ok');
+    assert.notEqual(r.band, 'got', `held at frame ${at}: ${r.band} ${r.dist.toFixed(3)}`);
+  }
+});
+
+test('A1: the movement played backwards is not "got"', () => {
+  const r = matchMoving(play(WAVE.slice().reverse()), 'wave', wctx);
+  assert.notEqual(r.band, 'got', `${r.band} ${r.dist.toFixed(3)}`);
+});
+
+test('A1: the right movement at 0.6x speed, or smaller and elsewhere in the picture, still gives "got"', () => {
+  const slow = atSpeed(WAVE, 0.6);
+  assert.equal(slow.length, 50);
+  assert.equal(matchMoving(play(slow), 'wave', wctx).band, 'got');
+  // a signer further from the camera, off to one side: half the size, same path in palm sizes
+  const far = WAVE.map((f) => scaledShifted(f, 0.5, -0.1, 0.2));
+  assert.equal(matchMoving(play(far), 'wave', wctx).band, 'got');
+});
+
+test('A1: a "close" that is mostly the path says so in the tip', () => {
+  // goes only 0.4 of the way (0.6 of the way is still "got": a smaller movement is still the sign)
+  const short = WAVE.map((f, i) => scaledShifted(f, 1, (-0.18 * i) / 29, (0.144 * i) / 29));
+  const r = matchMoving(play(short), 'wave', wctx);
+  assert.equal(r.band, 'close', `${r.band} ${r.dist.toFixed(3)}`);
+  assert.equal(r.tip, PATH_TIP);
+});
+
 test('dtw: identical sequences cost 0 and the path runs corner to corner', () => {
   const s = fx.moving.grab.map((f) => normalise([right(f)]));
   const r = dtw(s, s, { band: 6 });
@@ -265,7 +318,8 @@ test('recognise returns the right best and sure=true when it stands clear', () =
   assert.equal(r.best.signId, 'peace');
   assert.equal(r.best.band, 'got');
   assert.equal(r.sure, true);
-  assert.ok(r.second && r.second.signId !== 'peace');
+  // A6: only signs inside their own range can be second; here none is, so there is no runner-up
+  assert.ok(r.second === null || (r.second.signId !== 'peace' && r.second.band !== 'again'));
 });
 
 test('recognise finds a moving sign from a frame sequence', () => {
@@ -295,6 +349,67 @@ test('recognise gives sure=false when nothing is close (unknown sign)', () => {
   const r = recognise(normalise([right(H.three)]), ctx);
   assert.equal(r.sure, false);
   assert.equal(r.best.band, 'again');
+  assert.equal(r.second, null);
+});
+
+// ---------- A6: "again" candidates never win over one inside its range ----------
+// The audit's case: A at .21 with got/close .20/.20 ("again", ratio 1.05) and B at .17 with .10/.30 ("close", ratio 1.7).
+function a6ctx() {
+  const live = normalise([right(blend(H.flat, H.flatIndexBent, 0.5))]);
+  const base = {
+    templates: { a: stillRecordings(H.flat, 1300), b: stillRecordings(H.flatIndexBent, 1400) },
+    thresholds: {},
+    signs: [{ id: 'a', moving: false, hands: 1, camera: true }, { id: 'b', moving: false, hands: 1, camera: true }],
+  };
+  const dA = matchStill(live, 'a', base).dist;
+  const dB = matchStill(live, 'b', base).dist;
+  // A sits just past its range; B is inside its "close" band
+  base.thresholds = { a: { got: dA / 1.05, close: dA / 1.05 }, b: { got: dB / 1.7, close: dB * 1.2 } };
+  return { live, c: base };
+}
+
+test('A6: an "again" sign with a lower ratio does not hide a "close" one', () => {
+  const { live, c } = a6ctx();
+  assert.equal(matchStill(live, 'a', c).band, 'again');
+  assert.equal(matchStill(live, 'b', c).band, 'close');
+  const r = recognise(live, c);
+  assert.equal(r.state, 'ok');
+  assert.equal(r.best.signId, 'b');
+  assert.equal(r.best.band, 'close');
+  assert.equal(r.second, null, 'A is outside its range, so it is not a runner-up');
+});
+
+test('A6: a single "close" candidate is the answer and sure (nothing else is inside its range)', () => {
+  const { live, c } = a6ctx();
+  const r = recognise(live, c);
+  assert.equal(r.sure, true);
+  assert.ok(r.best.tip, 'a close answer carries its tip');
+});
+
+test('A6: two signs inside their ranges still give a runner-up', () => {
+  const { live, c } = a6ctx();
+  c.thresholds.a = { got: 0.01, close: 1 }; // now A is "close" too
+  const r = recognise(live, c);
+  assert.deepEqual([r.best.signId, r.second.signId].sort(), ['a', 'b']);
+});
+
+// ---------- A5: the app uses exactly the limits written, and never checks an uncalibrated sign ----------
+test('A5: an uncalibrated sign is not checked (not-ready), never "Got it" on the default limits', () => {
+  for (const t of [{ got: null, close: null, uncalibrated: true }, { got: 0, close: 0 }, { got: 0.2, close: 0.1 }]) {
+    const c = { ...ctx, thresholds: { ...ctx.thresholds, flat: t } };
+    const r = still(right(H.flat), 'flat', c);
+    assert.equal(r.state, 'not-ready', JSON.stringify(t));
+    assert.equal(r.band, undefined);
+    assert.notEqual(recognise(normalise([right(H.flat)]), c).best?.signId, 'flat');
+  }
+});
+
+test('A5: the boundary is exactly the written number', () => {
+  const d = still(right(H.flat), 'flat').dist;
+  const at = { ...ctx, thresholds: { ...ctx.thresholds, flat: { got: d, close: d * 2 } } };
+  assert.equal(still(right(H.flat), 'flat', at).band, 'got');
+  const under = { ...ctx, thresholds: { ...ctx.thresholds, flat: { got: d * 0.999, close: d * 2 } } };
+  assert.equal(still(right(H.flat), 'flat', under).band, 'close');
 });
 
 test('recognise says cannot-see with no hands and skips watch-only signs', () => {

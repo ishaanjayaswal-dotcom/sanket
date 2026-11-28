@@ -9,7 +9,8 @@
 //         confidences as js/engine/landmarks.js, run in installed Chrome (the same way eval/track_frames.mjs does).
 // Landmark-to-frame conversion: MIRRORED from js/engine/landmarks.js readHands() (browser only, so it cannot be
 //         imported in Node): each hand becomes {label: categoryName if "Left" or "Right" else null, score, points:
-//         [[x,y,z] x21]}. After that the record page's own line is used by import:
+//         [[x,y,z] x21]}, x multiplied by the still's width / height (854x480: 16:9) exactly as readHands() does with
+//         the video's size. After that the record page's own line is used by import:
 //         frames.map((hands) => vecToPoints(normalise(hands)))   (normalise, vecToPoints from js/engine/normalise.js).
 //         One change for a reference: cleanOneHanded() (below) fixes flipped Left/Right labels and double detections.
 // Window: the longest run of frames that hold a hand (one-frame gaps are bridged and stored as "no hand"), so the
@@ -133,15 +134,15 @@ const hl = await HandLandmarker.createFromOptions(fs, { baseOptions: { modelAsse
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
   delegate: "CPU" }, runningMode: "IMAGE", numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5,
   minTrackingConfidence: 0.5 });
-// mirrors readHands() in js/engine/landmarks.js
-function readHands(result) {
+// mirrors readHands() in js/engine/landmarks.js: x times the picture's width / height (true proportions), y and z as given
+function readHands(result, aspect = 1) {
   const lm = (result && result.landmarks) || [];
   const hd = (result && (result.handedness || result.handednesses)) || [];
   const hands = [];
   for (let i = 0; i < lm.length; i++) {
     const cat = hd[i] && hd[i][0];
     hands.push({ label: cat && (cat.categoryName === "Left" || cat.categoryName === "Right") ? cat.categoryName : null,
-      score: cat ? cat.score : null, points: lm[i].map((p) => [p.x, p.y, p.z]) });
+      score: cat ? cat.score : null, points: lm[i].map((p) => [p.x * aspect, p.y, p.z]) });
   }
   return hands;
 }
@@ -149,7 +150,7 @@ window.detect = async (urls) => {
   const out = [];
   for (const u of urls) {
     const bmp = await createImageBitmap(await (await fetch(u)).blob());
-    out.push(readHands(hl.detect(bmp))); bmp.close();
+    out.push(readHands(hl.detect(bmp), bmp.width / bmp.height)); bmp.close();
   }
   return out;
 };

@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { toVec, handCount, vecDistance, vecToPoints, HAND_LEN, VEC_LEN } from '../js/engine/normalise.js';
+import { toVec, handCount, vecDistance, vecToPoints, HAND_LEN, SHAPE_LEN } from '../js/engine/normalise.js';
 import { resample, DTW_FRAMES } from '../js/engine/dtw.js';
 
 export const MIN_SEEN = 0.5;
@@ -49,7 +49,7 @@ export function share(frames, need) {
 /** One take -> the recording stored for it, or null when the camera did not see the hands. */
 export function reduceTake(frames, sign, minSeen = MIN_SEEN) {
   const need = sign.hands === 2 ? 2 : 1;
-  const len = need === 2 ? VEC_LEN : HAND_LEN;
+  const len = need === 2 ? SHAPE_LEN : HAND_LEN;
   if (share(frames, need) < minSeen) return null;
   const vecs = frames.map((f) => toVec(f)).filter((v) => handCount(v) === need);
   if (!vecs.length) return null;

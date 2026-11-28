@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { normalise, vecToPoints, handCount, toVec } from '../js/engine/normalise.js';
 import { matchStill, matchMoving } from '../js/engine/match.js';
 import { buildTemplates, mergeRecordings, reduceTake, run as runBuild } from '../eval/build_templates.mjs';
-import { compute, limitsFor, run as runThresholds } from '../eval/thresholds.mjs';
+import { compute, limitsFor, leaveOneOut, run as runThresholds } from '../eval/thresholds.mjs';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/points.json', import.meta.url)));
 const H = fx.hands;
@@ -157,6 +157,72 @@ test('the 3 x spread and the cap are used by compute() when one person is record
   const res = compute(mergeRecordings(recordings(['p1'])), signs);
   for (const [id, r] of Object.entries(res.signs)) {
     assert.ok(r.got <= 0.6 * r.impostorMin + 1e-3, `${id}: got ${r.got} is not under 0.6 x ${r.impostorMin}`);
+  }
+});
+
+// ---------- A5: a sign calibration cannot separate is uncalibrated; limits round down ----------
+test('A5: genuine .10/.12/.13 with another sign at 0 is uncalibrated (no zero limits, no defaults)', () => {
+  for (const single of [false, true]) {
+    const l = limitsFor([0.1, 0.12, 0.13], [0, 0.5], { single });
+    assert.equal(l.uncalibrated, true, `single=${single}: ${JSON.stringify(l)}`);
+    assert.equal(l.got, null);
+    assert.equal(l.close, null);
+  }
+});
+
+test('A5: another sign at .0006 never ends up inside "Got it" (rounding down, so uncalibrated)', () => {
+  for (const single of [false, true]) {
+    const l = limitsFor([0.1, 0.12, 0.13], [0.0006], { single });
+    assert.ok(l.got === null || l.got < 0.0006, `single=${single}: got ${l.got} admits the other sign at .0006`);
+    assert.equal(l.uncalibrated, true);
+  }
+});
+
+test('A5: limits round down, never up', () => {
+  assert.equal(limitsFor([0.1, 0.11, 0.1234], [0.9]).got, 0.123);
+  const capped = limitsFor([0.05, 0.05, 0.05, 0.12], [0.1111]); // p90 0.12 is over the cap 0.9 x 0.1111 = 0.09999
+  assert.equal(capped.got, 0.099);
+  assert.ok(capped.got < 0.1111 * 0.9);
+});
+
+test('A5: a sign recorded twice under two names cannot be told apart, so it is uncalibrated and not checked', () => {
+  const twin = { id: 'flat2', hands: 1, moving: false, camera: true, check: 'camera' };
+  const s2 = [...signs, twin];
+  const rec = recordings();
+  for (const f of rec) {
+    f.takes.push(...f.takes.filter((t) => t.signId === 'flat').map((t, k) => ({ ...t, signId: 'flat2', frames: stillTake(H.flat, 77000 + k + f.person.length * 31) })));
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'sanket-a5-'));
+  const files = rec.map((r) => {
+    const p = join(dir, `sanket-recordings-${r.person}.json`);
+    writeFileSync(p, JSON.stringify(r));
+    return p;
+  });
+  const signsPath = join(dir, 'signs.json');
+  writeFileSync(signsPath, JSON.stringify(s2));
+  const appOut = join(dir, 'app.json');
+  const logs = [];
+  const res = runThresholds([...files, '--signs', signsPath, '--eval-out', join(dir, 'eval.json'), '--app-out', appOut], (l) => logs.push(l));
+  assert.equal(res.signs.flat2.uncalibrated, true, JSON.stringify(res.signs.flat2));
+  assert.equal(res.signs.flat.uncalibrated, true, JSON.stringify(res.signs.flat));
+  const app = JSON.parse(readFileSync(appOut, 'utf8'));
+  assert.deepEqual(app.flat2, { got: null, close: null, uncalibrated: true });
+  assert.match(logs.join('\n'), /UNCALIBRATED flat2/);
+  // the runtime reads exactly that file: flat2 is not checked at all, the other signs use their written numbers
+  const ctx = { templates: buildTemplates(mergeRecordings(rec), s2), thresholds: app, signs: s2 };
+  assert.equal(matchStill(stillTake(H.flat, 99001), 'flat2', ctx).state, 'not-ready');
+  const fist = matchStill(stillTake(H.fist, 99002), 'fist', ctx);
+  assert.equal(fist.defaults, false);
+  assert.equal(fist.band, fist.dist <= app.fist.got ? 'got' : fist.dist <= app.fist.close ? 'close' : 'again');
+});
+
+test('A5: the held-out counts are made with the exact written limits', () => {
+  const takes = mergeRecordings(recordings());
+  const res = compute(takes, signs);
+  const { rows } = leaveOneOut(takes, signs);
+  for (const [id, r] of Object.entries(res.signs)) {
+    const got = rows[id].genuine.filter((d) => d <= r.got).length;
+    assert.equal(r.heldOutGot, got, id);
   }
 });
 

@@ -5,9 +5,21 @@
 //   ctx.thresholds  eval/thresholds.json    {signId: {got, close}}  distances in palm sizes
 //   ctx.signs       js/data/signs.json rows (id, moving, hands, camera); optional
 // Every function takes ctx as its last argument. Leave it out and the one set by configure() is used.
-import { toVec, handCount, vecDistance, HAND_LEN, VEC_LEN } from './normalise.js';
+import { toVec, handCount, vecDistance, HAND_LEN, SHAPE_LEN, POS, VEC_LEN } from './normalise.js';
 import { dtw, resample, DTW_BAND, DTW_FRAMES } from './dtw.js';
 import { fingerErrors, tipText } from './tips.js';
+
+// Moving signs are judged on the hand shape AND on the path of the wrist. Each frame's shape is wrist-centred, so the
+// shape alone cannot tell a hand held still from the same hand moving. The path is where the wrist is, in palm sizes,
+// from the mean wrist position of the take (so where the take starts or stops does not shift it). A frame's distance is
+//   sqrt(shape^2 + (PATH_WEIGHT x wrist gap / the recording's path size)^2)
+// where the path size is the root mean square of the recording's own path (never under PATH_FLOOR palm sizes, so a
+// sign that hardly moves is not judged on jitter). A hand held still is about one path size off, so it costs about
+// PATH_WEIGHT for every moving sign, whether the sign moves a little (Hello) or a lot (Water). A sign whose wrist
+// hardly travels (Food: the fingers tap the mouth, the wrist stays put) cannot be told from a held hand this way, so
+// it is watch only (DECISIONS.md 18).
+export const PATH_WEIGHT = 0.75; // from a 0.5 / 0.75 / 1.0 sweep on the ISLRTC takes (DECISIONS.md 18)
+export const PATH_FLOOR = 0.5; // a path under half a palm is tracking jitter and the hand settling, not the sign
 
 export const DEFAULT_THRESHOLDS = Object.freeze({ got: 0.18, close: 0.35 });
 export const MIN_SEEN = 0.5; // under this share of frames with hands: "I can't see your hands"
@@ -44,6 +56,58 @@ export function seen(frames, need = 1) {
   return n / vecs.length;
 }
 
+// ---------- the wrist path of a moving sign ----------
+// withPath(vecs) -> {vecs, ok, size}. Copies of the vecs whose position numbers [POS, POS+1] now hold the wrist's offset
+// from the take's mean wrist position, in palm sizes (the median palm size of the take), [POS+2] = 0. size: root mean
+// square of those offsets. ok is false when a frame does not know where it was in the picture (an old 21/43-point
+// recording); the path is then left out.
+export function withPath(vecs) {
+  const scales = [];
+  for (const v of vecs) {
+    if (!(v[POS + 2] > 0)) return { vecs, ok: false };
+    scales.push(v[POS + 2]);
+  }
+  if (!vecs.length) return { vecs, ok: false };
+  scales.sort((a, b) => a - b);
+  const s = scales[Math.floor(scales.length / 2)];
+  let mx = 0;
+  let my = 0;
+  for (const v of vecs) {
+    mx += v[POS];
+    my += v[POS + 1];
+  }
+  mx /= vecs.length;
+  my /= vecs.length;
+  const out = vecs.map((v) => {
+    const c = Float32Array.from(v);
+    c[POS] = (v[POS] - mx) / s;
+    c[POS + 1] = (v[POS + 1] - my) / s;
+    c[POS + 2] = 0;
+    return c;
+  });
+  let ss = 0;
+  for (const c of out) ss += c[POS] * c[POS] + c[POS + 1] * c[POS + 1];
+  return { vecs: out, ok: true, size: Math.sqrt(ss / out.length) };
+}
+
+// Frame distance for two path vecs: sqrt(shape distance^2 + (PATH_WEIGHT x wrist gap / size)^2), size = the
+// recording's path size (at least PATH_FLOOR). When the wrists follow the same path this is exactly the shape distance.
+export function motionDistance(a, b, len = SHAPE_LEN, size = 1) {
+  const shape = vecDistance(a, b, len);
+  const p = pathGap(a, b, size);
+  return Math.sqrt(shape * shape + p * p);
+}
+function pathGap(a, b, size) {
+  return (PATH_WEIGHT * Math.hypot(a[POS] - b[POS], a[POS + 1] - b[POS + 1])) / Math.max(size, PATH_FLOOR);
+}
+// The part of a frame pair's squared distance that is the path (for the tip).
+function pathShare(a, b, len, size) {
+  const s = vecDistance(a, b, len) ** 2;
+  const p = pathGap(a, b, size) ** 2;
+  return s + p > 0 ? p / (s + p) : 0;
+}
+export const PATH_TIP = 'Move your hand along the path in the clip';
+
 // ---------- what we know about a sign ----------
 const prepared = new WeakMap(); // templates object -> Map(signId -> prepared recordings)
 
@@ -63,7 +127,7 @@ function prepare(ctx, signId) {
     out.push({ vecs, res: null });
   }
   if (!out.length) return null;
-  p = { source: recs, recs: out, hands, len: hands === 2 ? VEC_LEN : HAND_LEN };
+  p = { source: recs, recs: out, hands, len: hands === 2 ? SHAPE_LEN : HAND_LEN };
   byId.set(signId, p);
   return p;
 }
@@ -77,10 +141,17 @@ function isMoving(ctx, signId) {
   const rec = ((ctx.templates || {})[signId] || [])[0];
   return !!(rec && rec.moving);
 }
+// The limits used are exactly the ones in ctx.thresholds. A sign with no entry at all uses DEFAULT_THRESHOLDS and says
+// so (defaults: true). A sign whose entry is there but not usable (calibration could not tell it from another sign:
+// {got: null, uncalibrated: true}, or got <= 0, or close < got) is not checked at all: null.
 function limits(ctx, signId) {
-  const t = ctx.thresholds && ctx.thresholds[signId];
-  if (t && t.got > 0 && t.close >= t.got) return { got: t.got, close: t.close, defaults: false };
-  return { ...DEFAULT_THRESHOLDS, defaults: true };
+  const th = ctx.thresholds || {};
+  if (!Object.prototype.hasOwnProperty.call(th, signId)) return { ...DEFAULT_THRESHOLDS, defaults: true };
+  const t = th[signId];
+  if (t && !t.uncalibrated && typeof t.got === 'number' && typeof t.close === 'number' && t.got > 0 && t.close >= t.got) {
+    return { got: t.got, close: t.close, defaults: false };
+  }
+  return null;
 }
 export function bandFor(dist, { got, close }) {
   return dist <= got ? 'got' : dist <= close ? 'close' : 'again';
@@ -98,25 +169,31 @@ function meanOfSmallest(list, k) {
 function scoreSign(a, signId, ctx, detail) {
   const prep = prepare(ctx, signId);
   if (!prep) return { state: 'not-ready' };
+  const lim = limits(ctx, signId);
+  if (!lim) return { state: 'not-ready', uncalibrated: true };
   const share = seen(a.vecs, prep.hands);
   const kept = a.vecs.filter((v) => handCount(v) >= prep.hands);
   if (share < MIN_SEEN || !kept.length) return { state: 'cannot-see', seen: share };
   const moving = isMoving(ctx, signId);
-  const lim = limits(ctx, signId);
   let dist;
   let pair = null; // [live vec, example vec] that sits furthest apart, for the tip
   let pairs = null;
+  let usedPath = false;
   if (moving) {
     if (kept.length < 4) return { state: 'cannot-see', seen: share };
-    const live = resample(kept, DTW_FRAMES);
+    const live = withPath(resample(kept, DTW_FRAMES));
     const rows = prep.recs.map((r) => {
-      if (!r.res) r.res = resample(r.vecs, DTW_FRAMES);
-      const d = dtw(live, r.res, { band: DTW_BAND, len: prep.len });
-      return { dist: d.cost, path: d.path, example: r.res };
+      if (!r.res) r.res = withPath(resample(r.vecs, DTW_FRAMES));
+      const both = live.ok && r.res.ok; // the path counts only when both sides know it
+      const size = r.res.size;
+      const dist = both ? (x, y, len) => motionDistance(x, y, len, size) : vecDistance;
+      const d = dtw(live.vecs, r.res.vecs, { band: DTW_BAND, len: prep.len, dist });
+      return { dist: d.cost, path: d.path, live: live.vecs, example: r.res.vecs, both, size };
     });
     const m = meanOfSmallest(rows, K_NEAREST);
     dist = m.dist;
-    if (detail) pairs = m.nearest.path.map(([i, j]) => [live[i], m.nearest.example[j]]);
+    usedPath = m.nearest.both ? m.nearest.size : false;
+    if (detail) pairs = m.nearest.path.map(([i, j]) => [m.nearest.live[i], m.nearest.example[j]]);
   } else {
     // still sign: each recording counts once, by its best frame; a sequence counts by its median frame
     const perFrame = kept.map((v) => {
@@ -143,6 +220,8 @@ function scoreSign(a, signId, ctx, detail) {
     out.worstFinger = w.finger;
     out.worstHand = w.hand;
     out.tip = w.text;
+    // when most of the gap is where the hand went, not its shape, say that instead of blaming a finger
+    if (usedPath !== false && pairs.reduce((s, [x, y]) => s + pathShare(x, y, prep.len, usedPath), 0) / pairs.length > 0.5) out.tip = PATH_TIP;
   }
   return out;
 }
@@ -183,6 +262,13 @@ export function matchMoving(frames, signId, ctx = shared) {
 
 // recognise(vecOrFrames, ctx) -> {state, best, second, sure}
 // best / second: {signId, dist, ratio, band} (ratio = dist / the sign's "got" limit; lower is better) or null.
+// Only signs inside their own accepted range ("got" or "close") can be best or second: "again" signs are dropped
+// first, so an "again" sign with a low ratio never hides a "close" one.
+//   - two or more accepted: best and second are the two lowest ratios; sure when second is clearly worse
+//     (ratio >= SURE_RATIO x best's and at least SURE_GAP behind).
+//   - exactly one accepted (got or close): it is best, second is null and sure is true. No other sign is inside its
+//     range, and each sign's range was set under its closest other sign, so there is nothing to ask "A or B?" about.
+//   - none accepted: best is the lowest-ratio sign (band "again", so "I don't know this sign yet"), second null, sure false.
 export function recognise(input, ctx = shared) {
   const a = analyse(input);
   const none = { best: null, second: null, sure: false };
@@ -198,9 +284,11 @@ export function recognise(input, ctx = shared) {
   }
   if (!scored.length) return { state: 'not-ready', ...none };
   scored.sort((x, y) => x.ratio - y.ratio);
-  const best = scored[0];
-  const second = scored[1] || null;
-  const sure = best.band !== 'again' && (!second || (second.ratio >= best.ratio * SURE_RATIO && second.ratio - best.ratio >= SURE_GAP));
+  const accepted = scored.filter((s) => s.band !== 'again');
+  if (!accepted.length) return { state: 'ok', best: scored[0], second: null, sure: false };
+  const best = accepted[0];
+  const second = accepted[1] || null;
+  const sure = !second || (second.ratio >= best.ratio * SURE_RATIO && second.ratio - best.ratio >= SURE_GAP);
   if (best.band === 'close') {
     const d = scoreSign(a, best.signId, ctx, true);
     best.worstFinger = d.worstFinger;
