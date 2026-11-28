@@ -27,9 +27,10 @@ const out = `${root}test-results/camera-real-table.txt`;
 mkdirSync(`${root}test-results`, { recursive: true });
 
 // camera clip -> signs practised against it (its own sign first, then the wrong ones). A watch-only sign has no camera
-// practice (no Start button), so only camera signs are practised; Food, Bad and Three went watch only (DECISIONS 18, 19).
+// practice (no Start button), so only camera signs are practised; Food, Bad, Three and No are watch only (DECISIONS 18, 19; RESULT-F4).
+// Yes keeps "good" as its wrong sign now that "no" is filtered out (AUDIT-r3 D4).
 const WRONG_LIST = {
-  hello: ["water"], water: ["hello"], "thank-you": ["please"], please: ["thank-you"], food: ["yes"], yes: ["no"],
+  hello: ["water"], water: ["hello"], "thank-you": ["please"], please: ["thank-you"], food: ["yes"], yes: ["no", "good"],
   no: ["good"], good: ["one"], bad: ["one"], one: ["two"], two: ["one"], three: ["two", "one"],
 };
 const WRONG = Object.fromEntries(Object.entries(WRONG_LIST).map(([k, v]) => [k, v.filter((id) => camera.includes(id))]));
