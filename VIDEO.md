@@ -102,11 +102,11 @@ typing always works. Sanket drops small words and moves the question word to the
 BOOK, WHERE. It plays a clip for each word it has, and shows plain text for a word it does not. 'Interpret' is a helper.
 It is not a translator, and it says what it knows."
 
-**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 9
-signs it knows, and asks 'Was it A or B?' when it is not sure."
+**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 8
+signs it knows. It only writes a word when it is sure, and otherwise asks 'Was it A or B?' and waits for my tap."
 
 **Facts:** the gloss example was run on this repo (`js/engine/gloss.js`, `gloss("Where is your book?", signs)`). Speech
-goes to Google in Chrome: `docs/FACTS.md`, section 8. 9 camera signs: `js/data/signs.json`.
+goes to Google in Chrome: `docs/FACTS.md`, section 8. 8 camera signs: `js/data/signs.json`. Only a sure "Got it" writes a word: `js/engine/reader.js`, `decideRead`.
 
 ---
 
@@ -136,12 +136,12 @@ path: `js/engine/match.js`, `DECISIONS.md` decision 18.
 **Address:** `#/limits`
 
 **Say:**
-"Here is what it cannot do. It checks 9 of the 30 signs. It does not see your face or body, and those are part of a
-sign. It cannot follow fast two-hand signs. It has no letters. Bad, Three and Food are watch only: the finder cannot see
-the hand in Bad, Three looks like Two, and Food reads Got it even when I hold my hand still. And it is not a human
-interpreter."
+"Here is what it cannot do. It checks 8 of the 30 signs. It does not see your face or body, and those are part of a
+sign. It cannot follow fast two-hand signs. It has no letters. Bad, Three, Food and No are watch only: the finder cannot
+see the hand in Bad, Three looks like Two, Food reads Got it even when I hold my hand still, and No's own clip passed
+only 1 time in 4 once I made it reject No played backwards. And it is not a human interpreter."
 
-**Facts:** 9 of 30: `js/data/signs.json`. Watch-only reasons: `DECISIONS.md`, decisions 16, 18 and 19. Everything else:
+**Facts:** 8 of 30: `js/data/signs.json`. Watch-only reasons: `DECISIONS.md`, decisions 16, 18 and 19; No: `RESULT-F4.md`. Everything else:
 `js/screens/limits.js`.
 
 ---
@@ -153,15 +153,16 @@ interpreter."
 **Address:** `#/limits` (the "Our tests" table shows "Not run yet" for the rows that were not measured)
 
 **Say:**
-"The numbers I actually measured. 141 automatic tests pass. On the recorded examples, 62 of 63 held-out takes got 'Got
-it'. But all 63 are from one signer, the ISLRTC clip, so that is not a stranger test. The first page is 0.16 MB. The hand
+"The numbers I actually measured. 170 automatic tests pass. On the recorded examples, 54 of 56 held-out takes got 'Got
+it' and the other 2 got 'Close'. But all 56 are from one signer, the ISLRTC clip, so that is not a stranger test. The first page is 0.16 MB. The hand
 finder is a 10.6 MB download, and on slow 3G the camera took 63 seconds to be ready. And what I have not measured: a
 stranger signing, a second person signing, speed on a phone, and a full lesson on the live link. Those say 'not measured'."
 
 | Number | Value | Where it comes from |
 |---|---|---|
-| Automatic tests | 141 pass, 0 fail | `npm test` on this repo, run at `04b21ac` |
-| Held-out takes that got "Got it" | 62 of 63 (1 "Close"), one signer | `eval/thresholds.json` (sum of `heldOutGot`) |
+| Automatic tests | 170 pass, 0 fail (10 files) | `npm test` on this repo, run at `cba83d3` |
+| Whole browser suite | 81 passed, 11 skipped (phone runs of the fake camera), 0 failed | `npm run journeys`, run at `cba83d3` |
+| Held-out takes that got "Got it" | 54 of 56 (2 "Close": one Water, one Yes), one signer | `eval/thresholds.json` (sum of `heldOutGot`) |
 | First page load, phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, at `4c590e9` |
 | Camera ready on Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, at `4c590e9` |
@@ -172,12 +173,14 @@ stranger signing, a second person signing, speed on a phone, and a full lesson o
 | 10 test sentences | **not run as a table** | `js/data/results.json` is `null` |
 | A full lesson on the live link | **not measured** | `js/data/results.json` is `null` |
 
-**Careful with one more number.** `AUDIT-r2.md` quotes a fake-camera run: 9 of 9 own signs read "Got it" or "Close", and 0
-of 9 wrong signs read "Got it". That is the fix lane's report, and the auditor did not re-run it. Say it only if you run
-`journeys/camera-real.spec.mjs` first and read the table yourself. Otherwise skip it.
+**Careful with one more number.** The fake-camera journey (`journeys/camera-real.spec.mjs`) plays each sign's own clip
+into the camera. In a laptop run at `b0725df`, all 8 own clips read "Got it" and all 8 wrong signs read "Try again". Say
+it only if you run the journey first and read the table yourself. Be honest about Water: its own clip read "Close" once
+in 9 laptop runs (.181 against .170). The older "9 of 9" in `AUDIT-r2.md` was 9 signs at an older commit, so skip it.
 
-**Also say it:** the independent code audit is not clean. At the last full audit (`AUDIT-r2.md`), two problems were still
-open: a backwards Water can pass on 3 of 7 takes, and Interpret can show one word from a single "Close" without asking.
+**Also say it:** the independent code audit is nearly clean, not clean. Round 3 (`AUDIT-r3.md`, at `cba83d3`) closed the
+backwards Water, the overlay and the "Close becomes a word" problems. Two more (the people count and the privacy line)
+were fixed at `b0725df`, and the check of that fix is pending.
 
 ---
 

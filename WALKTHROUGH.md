@@ -3,7 +3,7 @@
 A tour of the code, in the order the data moves: a sign clip goes in, a band ("Got it", "Close", "Try again") comes out.
 Written for Ishaan to explain to the judges. Every number is from a file in this repo, and the file is named next to it.
 
-This tour matches commit `04b21ac`. Where something was measured at an older commit, the text says so.
+This tour matches commit `b0725df`. Where something was measured at an older commit, the text says so.
 
 **The one-line version.** Sanket plays real ISL clips. When you copy a sign, the phone's camera finds 21 points on
 your hand, the app tidies them, and it compares them with stored examples of that sign. It answers with one of three
@@ -34,8 +34,9 @@ the quick quiz, and step 10 is "Lesson done" (`DECISIONS.md`, build choice 5). T
 we re-encoded them to 480p H.264 so Android and Firefox can play them (`DECISIONS.md`, build choice 2; measured with
 `du` on `clips/*.mp4`).
 
-The camera signs are Hello, Thank you, Please, Water, Yes, No, Good, One and Two. That is 9 of 30. Each has 7 stored
-takes, so 63 examples in all (`js/data/templates.json`).
+The camera signs are Hello, Thank you, Please, Water, Yes, Good, One and Two. That is 8 of 30 (`js/data/signs.json`).
+Each has 7 stored takes, so 56 active examples in all (`js/data/templates.json`; it also holds No's 7 takes, which are
+unused now that No is watch only).
 
 **A judge might ask: "Where do your clips come from, and can you use them?"**
 Say: "They are from the ISLRTC dictionary, published by the Government of India on data.gov.in, and deaf signers sign
@@ -148,7 +149,7 @@ still, or a sign played backwards, is still wrong in every window (`tests/match.
 
 **A judge might ask: "Is this machine learning?"**
 Say: "It is a comparison, not a trained network. We keep recorded examples, measure how far your hand is from them, and
-set limits by testing. The benefit is that I can explain every number. The cost is that it only knows the 9 signs we have
+set limits by testing. The benefit is that I can explain every number. The cost is that it only knows the 8 signs we have
 examples for."
 
 ---
@@ -167,21 +168,24 @@ in `js/data/thresholds.json` (the same numbers are in `eval/thresholds.json`).
 
 **How the limits are set.** With one signer, the script leaves one take out at a time and sees how far it lands from the
 other six. Then `got` is the smaller of three things: 3 times the 90th percentile of those held-out distances (with a
-floor of 0.18), 0.6 times the closest other sign, and 0.3. `close` is at least 1.3 times `got`. Limits are rounded down.
+floor of 0.18), 0.6 times the closest "wrong" take, and 0.3. A wrong take is another sign, or, for a moving sign, one of
+its own takes played backwards or held still (`eval/thresholds.mjs`, `NEGATIVES`). `close` is at least 1.3 times `got`. Limits are rounded down.
 A sign that cannot be told apart from another sign is marked uncalibrated and is not checked (`DECISIONS.md`, decisions
 14 and 20).
 
-**Worked example (`js/data/thresholds.json`).** Hello has `got` 0.3 and `close` 0.6. Its closest other sign is 0.645
-away. Two has `got` 0.18 and `close` 0.36, and its closest other sign is 0.458 away. When we left one take out at a
-time: 62 of 63 takes reached "Got it" and 1 reached "Close". That one was a Yes take (`eval/thresholds.json`,
-`heldOutGot` and `heldOutClose`).
+**Worked example (`js/data/thresholds.json`).** Hello has `got` 0.3 and `close` 0.514. The closest other sign is 0.645
+away, but Hello played backwards lands at 0.515, so that is what holds `close` down. Two has `got` 0.18 and `close`
+0.36, and its closest other sign is 0.458 away. Water has `got` 0.17 (0.6 times its closest backwards take, 0.284). When
+we left one take out at a time: 54 of 56 takes reached "Got it" and 2 reached "Close", one Water take and one Yes take
+(`eval/thresholds.json`, `heldOutGot` and `heldOutClose`). Water's own live clip read "Close" once in 9 laptop runs
+(.181 against .170), the price of keeping a backwards Water out (`RESULT-F4.md`).
 
-**Read this part honestly.** All 63 examples are from one signer, the ISLRTC clip. So "62 of 63" says how well the
+**Read this part honestly.** All 56 examples are from one signer, the ISLRTC clip. So "54 of 56" says how well the
 signer's own takes match each other. It does not say how a stranger will score. Strangers will score worse
 (`DECISIONS.md`, decision 14). The stranger test is not measured.
 
 **A judge might ask: "How accurate is it?"**
-Say: "On the examples from the clip's own signer, 62 of 63 held-out takes got 'Got it'. I have not tested a stranger or
+Say: "On the examples from the clip's own signer, 54 of 56 held-out takes got 'Got it' and 2 got 'Close'. I have not tested a stranger or
 a second person yet, so I cannot give you an accuracy for real users. That is the next thing to measure."
 
 ---
@@ -281,14 +285,17 @@ From `FOLLOWUPS.md`, `AUDIT-r2.md` and `js/screens/limits.js`. Say these out lou
   (`js/data/results.json` is still all `null`).
 - A deaf ISL signer has not yet checked the hand notes, the grammar rule, or the app.
 
-**Open findings from the independent code audit** (`AUDIT-r2.md`, at commit `6df9166`). Round 2 found four open Musts.
-Since then, fix round 2 (`04b21ac`) addressed A4 (the camera count) and B1 (the hand overlay). I did not re-audit
-them. As far as the files show, two are still open:
+**Findings from the independent code audit.** Round 2 (`AUDIT-r2.md`, at `6df9166`) found four Musts. Round 3
+(`AUDIT-r3.md`, at `cba83d3`) re-checked them:
 
-- **A1:** a Water take played backwards can still score "Got it" on 3 of 7 takes (scores 0.288, 0.284, 0.284 against the
-  0.300 limit). Water is still checked, with this known hole.
-- **B2:** in Interpret, a single "Close" match can be shown as a word without asking. The audit's example is a backwards
-  Hello shown as "Hello".
+- **A1, closed:** a backwards Water used to score "Got it" on 3 of 7 takes. Calibration now keeps `got` under every
+  reversed and held take, and all 7 reversed Water takes read "Try again" (.284 to .390 against a `got` of .170).
+- **B1, closed:** the hand overlay lands on the real hand in Practice and Interpret.
+- **B2, closed:** in Interpret a word is written only on a sure "Got it". A "Close", or a "Got it" with a runner-up, asks
+  "Was it X?" or "Was it X or Y?" and waits for a tap (`js/engine/reader.js`, `decideRead`).
+- **A4 and C1, fixed, check pending:** the audit found the "people per sign" count wrong when signs have uneven
+  coverage, and the README privacy line too broad. Both were fixed at `b0725df`. The check of that fix
+  (`AUDIT-A4C1.md`) has not been run yet.
 
 **Smaller gaps** (`FOLLOWUPS.md`)
 
@@ -299,15 +306,16 @@ them. As far as the files show, two are still open:
 - 5 of the 10 example sentences start on a "no sign for this word yet" card (T2-5).
 - Some screens scroll sideways at 320 px wide (T3-5).
 
-### The three signs that are watch only
+### The four signs that are watch only
 
-We planned 12 camera signs. Three were moved to "watch only" after real tests, because the check could not be trusted.
+We planned 12 camera signs. Four were moved to "watch only" after real tests, because the check could not be trusted.
 
 | Sign | Why it is watch only | Source |
 |---|---|---|
 | **Bad** | The clip is fast and blurred, and the hand is small at the edge of the frame. The hand finder sees too few frames, so it answers "can't see". | `DECISIONS.md`, decisions 16 and 19 |
 | **Three** | It cannot be told apart from Two. A live Three scored 0.27 against a "Close" limit of 0.21, and widening the limit would let Two pass as Three. | `DECISIONS.md`, decisions 16 and 19 |
 | **Food** | The fingers tap the mouth while the wrist stays still. A hand held still still read "Got it" (0.20 to 0.27), so the check could not tell the sign from a still hand. | `DECISIONS.md`, decision 18 |
+| **No** | Moved last, in the F4 fix (`cba83d3`). The limit that keeps a backwards No out was so tight that No's own clip read "Got it" only 1 time in 4. | `RESULT-F4.md` |
 
 Sorry, Help and Teacher are watch only for another reason: the clips use two hands (`DECISIONS.md`, build choice 3).
 
@@ -326,4 +334,4 @@ Sorry, Help and Teacher are watch only for another reason: the clips use two han
 | Progress and streak | `js/engine/progress.js` |
 | Reader decisions (Interpret) | `js/engine/reader.js` |
 | Make examples and limits | `eval/clip_recordings.mjs`, `eval/build_templates.mjs`, `eval/thresholds.mjs` |
-| Tests | `tests/` (141 pass at this commit), `journeys/` (browser journeys) |
+| Tests | `tests/` (170 pass, 0 fail, 10 files at `cba83d3`; browser suite 81 passed, 11 skipped, 0 failed), `journeys/` (browser journeys) |
