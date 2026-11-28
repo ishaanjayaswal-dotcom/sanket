@@ -70,8 +70,9 @@ This matches what the app says on its "How the camera check works" page (`js/scr
 - The camera sees your hands as points, not as a picture. The points are worked out in your browser on your device. No
   video, no photo and no hand points are sent anywhere.
 - Your progress is saved on your device only.
-- To work, the app downloads its fonts and the hand finder (about 10 MB) from Google and jsDelivr. Nothing goes back to
-  them. The hand finder's own usage report to Google is blocked in code (`guardFetch` in `js/engine/landmarks.js`, tested
+- To work, the app downloads its fonts and the hand finder (about 10 MB) from Google and jsDelivr. Like any web
+  download, those requests show Google and jsDelivr your device's internet address and browser. Nothing from your
+  camera and none of your progress is sent to them. The hand finder's own usage report to Google is blocked in code (`guardFetch` in `js/engine/landmarks.js`, tested
   in `tests/privacy.test.mjs`). That test is not a network capture.
 - Speak to sign: in Chrome the browser sends the sound of your voice to Google to turn it into text. That is Chrome's own
   feature, and it needs the internet. Typing always works and sends nothing. The app does not yet say this next to the

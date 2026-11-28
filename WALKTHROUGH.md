@@ -87,7 +87,8 @@ nothing is forwarded. It is not a network capture, so we say "blocked in code".
 **A judge might ask: "How do you know nothing is sent?"**
 Say: "We found one request that MediaPipe makes on its own. We block it in code, and a test checks the block. I would
 call that tested in code, not proven on the wire. The fonts and the hand finder files are downloaded from Google and
-jsDelivr, but nothing about the learner goes back."
+jsDelivr. Like any download, those requests show them the device's internet address, but nothing from the camera
+and none of the learner's progress goes to them."
 
 ---
 

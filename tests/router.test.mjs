@@ -196,7 +196,11 @@ test('A4: the people count is the fewest people behind any one sign, so "from N 
   assert.doesNotMatch(limits.examplesText(uneven), /people/);
   const three = dataFor({ water: [ex('a'), ex('b'), ex('c')], hello: [ex('a'), ex('b'), ex('c')] }, th);
   assert.equal(three.people, 3);
-  assert.match(limits.examplesText(three), /from 3 people/);
+  assert.match(limits.examplesText(three), /from at least 3 people/);
+  // AUDIT-r3 A4: Water from 2 people, Hello from 3. The text must be true of both signs.
+  const twoThree = dataFor({ water: [ex('a'), ex('b')], hello: [ex('a'), ex('b'), ex('c')] }, th);
+  assert.equal(twoThree.people, 2);
+  assert.equal(limits.examplesText(twoThree), 'Recordings of each sign from at least 2 people.');
   const one = dataFor({ water: [ex('islrtc')], hello: [ex('islrtc')] }, th);
   assert.equal(one.people, 1);
   assert.equal(limits.examplesText(one), 'Recorded examples of each sign.');
