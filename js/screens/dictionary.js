@@ -5,7 +5,7 @@ import { shell, ic, esc, signcard, plural } from '../ui/kit.js';
 export const meta = { title: 'Dictionary', tab: 'dictionary' };
 
 /** The 10,000-sign dictionary the clips come from (ISLRTC's own site). Opens outside Sanket. */
-export const ISLRTC_DICTIONARY = 'https://indiansignlanguage.org/';
+export const ISLRTC_DICTIONARY = 'https://islrtc.nic.in/';
 
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFC').trim();
 

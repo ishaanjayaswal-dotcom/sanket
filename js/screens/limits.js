@@ -4,7 +4,7 @@ import { shell, ic, esc, emptyState } from '../ui/kit.js';
 
 export const meta = { title: 'How the camera check works', tab: 'you' };
 
-const ISLRTC_DICTIONARY = 'https://indiansignlanguage.org/';
+const ISLRTC_DICTIONARY = 'https://islrtc.nic.in/';
 
 /** Read the test table. null on any failure, so the page can still show the words. */
 async function loadResults() {
