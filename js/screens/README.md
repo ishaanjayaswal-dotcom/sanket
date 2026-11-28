@@ -56,8 +56,9 @@ To re-render the same address after a state change, call
 |---|---|
 | `ctx.data.signs` / `byId` | the 30 rows of `js/data/signs.json`; `byId.water` is one row |
 | `ctx.data.lessons` / `lessonById` / `units` / `categories` | from `js/data/lessons.json` |
-| `ctx.data.cameraSigns` / `cameraCount` / `total` | camera-checked signs and the counts. **Never type 12 or 30** |
-| `ctx.progress` | the store in `js/engine/progress.js`: `read`, `markLearned`, `setResult(id, band)`, `addMinutes`, `touchStreak`, `streakNow`, `minutesOn`, `week`, `toPractise`, `reset` |
+| `ctx.data.cameraSigns` / `cameraCount` / `total` | camera-checked signs and the counts, from the data: a sign counts only if it has templates and a calibrated limit (otherwise `check` becomes `'watch'` and `plannedCheck` keeps `'camera'`). **Never type a count** |
+| `ctx.data.people` / `examples` | who recorded the examples (distinct `person` values) and how many; say "from N people" only when N >= 2 |
+| `ctx.progress` | the store in `js/engine/progress.js`: `read`, `markLearned` (covered), `markShown` (checked: quiz right or camera Got it), `setResult(id, band)`, `addMinutes`, `touchStreak`, `streakNow`, `minutesOn`, `week`, `toPractise`, `hasUnsaved`, `reset` |
 | `ctx.today` | `"YYYY-MM-DD"` local day |
 | `ctx.name`, `ctx.params`, `ctx.query` | route name, path parts, `URLSearchParams` |
 | `ctx.go(hash)` | navigate |
