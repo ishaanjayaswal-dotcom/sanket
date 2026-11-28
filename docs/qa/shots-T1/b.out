@@ -1,0 +1,87 @@
+  watch l1/0 Hello clip=hello.mp4 playing=true ok
+  watch l1/1 Thank you clip=thank-you.mp4 playing=true ok
+  watch l1/2 Please clip=please.mp4 playing=true ok
+  watch l1/3 Sorry clip=sorry.mp4 playing=true ok
+  watch l1/4 Yes clip=yes.mp4 playing=true ok
+  quiz l1/0 hello picked=hello -> Correct. That is Hello. | Continue ok
+  quiz l1/1 thank-you picked=thank-you -> Correct. That is Thank you. | Continue ok
+  quiz l1/2 please picked=sorry -> Not quite. That is Please. | Continue ok
+  quiz l1/3 sorry picked=sorry -> Correct. That is Sorry. | Continue ok
+  quiz l1/4 yes picked=yes -> Correct. That is Yes. | Continue ok
+L1 DONE: 1 | Lesson done | You can now sign Hello, Thank you, Please, Sorry and Yes. | 5 | new signs | 0 of 4 | camera checks passed | 1 min | today: 1 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 5 OF 30 | Hello | Thank you | Please | Sorry | Yes | Practise these again | Next: No, Good and Bad
+L2 opened at /lesson/l2/0
+  watch l2/0 No clip=no.mp4 playing=true ok
+  watch l2/1 Good clip=good.mp4 playing=true ok
+  watch l2/2 Bad clip=bad.mp4 playing=true ok
+  -- at /lesson/l2/3 reload mid-watch
+  after reload: /lesson/l2/3 | Help | NEW SIGN · 4 OF 5
+  -- close lesson with the X
+  HOME after leaving mid-lesson 2: Learn | 1 | CONTINUE · UNIT 1 | No, Good and Bad | 5 new signs · about 5 minutes | Continue | Unit 1 · First words | 2 lessons · 10 signs · 1 done | Hello and Thank you | Done | No, Good and Bad | Up next · 5 minutes | Unit 2 · People and places | Teacher, School, Friend, Water, Food, Mother, Father, What, Where, How | Unit 3 · Numbers | One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten | 1 | TODAY | 1 of 10 minutes | Your streak is safe today. | PRACTISE AGAIN | Nothing yet. Signs the camera marks Close or Try again show up here. | WHO SIGNS THE CLIPS | Every clip is from the ISLRTC dictionary and is signed by a deaf signer. | Sanket is free. No sign-up, no adverts. Your progress stays on this device. | Learn | Interpret | Dictionary | You
+  storage: {"streak":{"count":1,"last":"2026-11-28"},"learned":["hello","thank-you","please","sorry","yes"],"results":{},"minutes":{"2026-11-28":1}}
+  Continue goes to: /lesson/l2/0 word: No | NEW SIGN · 1 OF 5
+  watch l2/0 No clip=no.mp4 playing=true ok
+  watch l2/1 Good clip=good.mp4 playing=true ok
+  watch l2/2 Bad clip=bad.mp4 playing=true ok
+  watch l2/3 Help clip=help.mp4 playing=true ok
+  watch l2/4 Name clip=name.mp4 playing=true ok
+  quiz l2/0 no picked=no -> Correct. That is No. | Continue ok
+  -- reload in the middle of the quiz at /lesson/l2/6
+  after reload: /lesson/l2/6 QUICK CHECK · 2 OF 5 answered tiles disabled: 0
+  quiz l2/1 good picked=good -> Correct. That is Good. | Continue ok
+  quiz l2/2 bad picked=bad -> Correct. That is Bad. | Continue ok
+  quiz l2/3 help picked=bad -> Not quite. That is Help. | Continue ok
+  quiz l2/4 name picked=name -> Correct. That is Name. | Continue ok
+L2 DONE: 1 | Lesson done | You can now sign No, Good, Bad, Help and Name. | 5 | new signs | 0 of 3 | camera checks passed | 1 min | today: 2 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 10 OF 30 | Hello | Thank you | Please | Sorry | Yes | No | Good | Bad | Help | Name | Practise these again | Next: At school
+l3 opened at /lesson/l3/0
+  watch l3/0 Teacher clip=teacher.mp4 playing=true ok
+  watch l3/1 School clip=school.mp4 playing=true ok
+  watch l3/2 Friend clip=friend.mp4 playing=true ok
+  watch l3/3 Water clip=water.mp4 playing=true ok
+  watch l3/4 Food clip=food.mp4 playing=true ok
+  quiz l3/0 teacher picked=teacher -> Correct. That is Teacher. | Continue ok
+  quiz l3/1 school picked=school -> Correct. That is School. | Continue ok
+  quiz l3/2 friend picked=friend -> Correct. That is Friend. | Continue ok
+  quiz l3/3 water picked=water -> Correct. That is Water. | Continue ok
+  quiz l3/4 food picked=food -> Correct. That is Food. | Continue ok
+l3 DONE: 1 | Lesson done | You can now sign Teacher, School, Friend, Water and Food. | 5 | new signs | 0 of 2 | camera checks passed | 1 min | today: 3 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 15 OF 30 | Hello | Thank you | Please | Sorry | Yes | No | Good | Bad | Help | Name | Teacher | School | Friend | Water | Food | Practise these again | Next: Family and questions
+l4 opened at /lesson/l4/0
+  watch l4/0 Mother clip=mother.mp4 playing=true ok
+  watch l4/1 Father clip=father.mp4 playing=true ok
+  watch l4/2 What clip=what.mp4 playing=true ok
+  watch l4/3 Where clip=where.mp4 playing=true ok
+  watch l4/4 How clip=how.mp4 playing=true ok
+  quiz l4/0 mother picked=how -> Not quite. That is Mother. | Continue ok
+  quiz l4/1 father picked=where -> Not quite. That is Father. | Continue ok
+  quiz l4/2 what picked=what -> Correct. That is What. | Continue ok
+  quiz l4/3 where picked=where -> Correct. That is Where. | Continue ok
+  quiz l4/4 how picked=where -> Not quite. That is How. | Continue ok
+l4 DONE: 1 | Lesson done | You can now sign Mother, Father, What, Where and How. | 5 | new signs | 2 of 5 | quick check right | 1 min | today: 4 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 20 OF 30 | Hello | Thank you | Please | Sorry | Yes | No | Good | Bad | Help | Name | Teacher | School | Friend | Water | Food | Mother | Father | What | Where | How | Practise these again | Next: Numbers 1 to 5
+l5 opened at /lesson/l5/0
+  watch l5/0 One clip=one.mp4 playing=true ok
+  watch l5/1 Two clip=two.mp4 playing=true ok
+  watch l5/2 Three clip=three.mp4 playing=true ok
+  watch l5/3 Four clip=four.mp4 playing=true ok
+  watch l5/4 Five clip=five.mp4 playing=true ok
+  quiz l5/0 one picked=one -> Correct. That is One. | Continue ok
+  quiz l5/1 two picked=two -> Correct. That is Two. | Continue ok
+  quiz l5/2 three picked=three -> Correct. That is Three. | Continue ok
+  quiz l5/3 four picked=four -> Correct. That is Four. | Continue ok
+  quiz l5/4 five picked=five -> Correct. That is Five. | Continue ok
+l5 DONE: 1 | Lesson done | You can now sign One, Two, Three, Four and Five. | 5 | new signs | 0 of 3 | camera checks passed | 1 min | today: 5 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 25 OF 30 | Hello | Thank you | Please | Sorry | Yes | No | Good | Bad | Help | Name | Teacher | School | Friend | Water | Food | Mother | Father | What | Where | How | One | Two | Three | Four | Five | Practise these again | Next: Numbers 6 to 10
+l6 opened at /lesson/l6/0
+  watch l6/0 Six clip=six.mp4 playing=true ok
+  watch l6/1 Seven clip=seven.mp4 playing=true ok
+  watch l6/2 Eight clip=eight.mp4 playing=true ok
+  watch l6/3 Nine clip=nine.mp4 playing=true ok
+  watch l6/4 Ten clip=ten.mp4 playing=true ok
+  quiz l6/0 six picked=six -> Correct. That is Six. | Continue ok
+  quiz l6/1 seven picked=seven -> Correct. That is Seven. | Continue ok
+  quiz l6/2 eight picked=eight -> Correct. That is Eight. | Continue ok
+  quiz l6/3 nine picked=nine -> Correct. That is Nine. | Continue ok
+  quiz l6/4 ten picked=ten -> Correct. That is Ten. | Continue ok
+l6 DONE: 1 | Lesson done | You can now sign Six, Seven, Eight, Nine and Ten. | 5 | new signs | 5 of 5 | quick check right | 1 min | today: 6 of 10 | M | T | W | T | F | S | S | 1 day streak | SIGNS YOU KNOW NOW · 30 OF 30 | Hello | Thank you | Please | Sorry | Yes | No | Good | Bad | Help | Name | Teacher | School | Friend | Water | Food | Mother | Father | What | Where | How | One | Two | Three | Four | Five | Six | Seven | Eight | Nine | Ten | Practise these again | Back to Learn
+last lesson foot: Practise these again | Back to Learn
+storage after 6 lessons: {"streak":{"count":1,"last":"2026-11-28"},"learned":["hello","thank-you","please","sorry","yes","no","good","bad","help","name","teacher","school","friend","water","food","mother","father","what","where","how","one","two","three","four","five","six","seven","eight","nine","ten"],"results":{},"minutes":{"2026-11-28":6}}
+HOME after all 6: Learn | 1 | ALL LESSONS DONE | You know all 30 signs | Watch them again any time in the Dictionary. | Dictionary | Unit 1 · First words | 2 lessons · 10 signs · 2 done | Hello and Thank you | Done | No, Good and Bad | Done | Unit 2 · People and places | 2 lessons · 10 signs · 2 done | At school | Done | Family and questions | Done | Unit 3 · Numbers | 2 lessons · 10 signs · 2 done | Numbers 1 to 5 | Done | Numbers 6 to 10 | Done | 6 | TODAY | 6 of 10 minutes | Your streak is safe today. | PRACTISE AGAIN | Nothing yet. Signs the camera marks Close or Try again show up here. | WHO SIGNS THE CLIPS | Every clip is from the ISLRTC dictionary and is signed by a deaf signer. | Sanket is free. No sign-up, no adverts. Your progress stays on this device. | Learn | Interpret | Dictionary | You
+YOU after all 6: You | 1 | 30 of 30 | signs learned | 0 of 12 | camera checks passed | 6 min | this week | THIS WEEK | M | T | W | T | F | S | S | 1 day in a row | PRACTISE AGAIN | Nothing to practise again | Signs you get Close or Try again on in the camera check show up here. | How the camera check works | What it can and cannot do | Credits | ISLRTC dictionary, MediaPipe | Your progress is saved on this device only. There is no account. | YOUR PROGRESS | Start again from the first lesson. | Reset my progress | Learn | Interpret | Dictionary | You
+LOG: []
