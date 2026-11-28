@@ -1,8 +1,16 @@
 {
  "good": {
-  "got": 0.174,
-  "close": 0.29,
-  "impostorMin": 0.29,
+  "got": 0.176,
+  "close": 0.294,
+  "impostorMin": 0.294,
+  "otherMin": 0.294,
+  "negativeMin": null,
+  "lowest": {
+   "dist": 0.294,
+   "kind": "other sign",
+   "from": "hello",
+   "take": 7
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -15,22 +23,16 @@
  },
  "hello": {
   "got": 0.3,
-  "close": 0.6,
-  "impostorMin": 0.645,
-  "takes": 7,
-  "people": 1,
-  "heldOut": 7,
-  "unseen": 0,
-  "heldOutGot": 7,
-  "heldOutClose": 0,
-  "heldOutAgain": 0,
-  "defaults": false,
-  "mode": "take"
- },
- "no": {
-  "got": 0.3,
-  "close": 0.508,
-  "impostorMin": 0.509,
+  "close": 0.514,
+  "impostorMin": 0.515,
+  "otherMin": 0.645,
+  "negativeMin": 0.515,
+  "lowest": {
+   "dist": 0.515,
+   "kind": "reversed",
+   "from": "hello",
+   "take": 5
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -45,6 +47,14 @@
   "got": 0.18,
   "close": 0.36,
   "impostorMin": 0.453,
+  "otherMin": 0.453,
+  "negativeMin": null,
+  "lowest": {
+   "dist": 0.453,
+   "kind": "other sign",
+   "from": "two",
+   "take": 7
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -58,7 +68,15 @@
  "please": {
   "got": 0.3,
   "close": 0.6,
-  "impostorMin": 0.916,
+  "impostorMin": 0.672,
+  "otherMin": 0.916,
+  "negativeMin": 0.672,
+  "lowest": {
+   "dist": 0.672,
+   "kind": "reversed",
+   "from": "please",
+   "take": 1
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -72,7 +90,15 @@
  "thank-you": {
   "got": 0.3,
   "close": 0.6,
-  "impostorMin": 0.914,
+  "impostorMin": 0.612,
+  "otherMin": 0.914,
+  "negativeMin": 0.612,
+  "lowest": {
+   "dist": 0.612,
+   "kind": "reversed",
+   "from": "thank-you",
+   "take": 6
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -87,6 +113,14 @@
   "got": 0.18,
   "close": 0.36,
   "impostorMin": 0.458,
+  "otherMin": 0.458,
+  "negativeMin": null,
+  "lowest": {
+   "dist": 0.458,
+   "kind": "other sign",
+   "from": "one",
+   "take": 1
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
@@ -98,23 +132,39 @@
   "mode": "take"
  },
  "water": {
-  "got": 0.3,
-  "close": 0.6,
-  "impostorMin": 0.711,
+  "got": 0.17,
+  "close": 0.283,
+  "impostorMin": 0.284,
+  "otherMin": 0.711,
+  "negativeMin": 0.284,
+  "lowest": {
+   "dist": 0.284,
+   "kind": "reversed",
+   "from": "water",
+   "take": 3
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,
   "unseen": 0,
-  "heldOutGot": 7,
-  "heldOutClose": 0,
+  "heldOutGot": 6,
+  "heldOutClose": 1,
   "heldOutAgain": 0,
   "defaults": false,
   "mode": "take"
  },
  "yes": {
-  "got": 0.3,
-  "close": 0.6,
-  "impostorMin": 0.805,
+  "got": 0.298,
+  "close": 0.497,
+  "impostorMin": 0.498,
+  "otherMin": 0.805,
+  "negativeMin": 0.498,
+  "lowest": {
+   "dist": 0.498,
+   "kind": "reversed",
+   "from": "yes",
+   "take": 1
+  },
   "takes": 7,
   "people": 1,
   "heldOut": 7,

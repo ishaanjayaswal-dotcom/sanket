@@ -5,9 +5,13 @@
 // For each person P: build templates from everyone else, then score each of P's takes with match.js's own distance
 //   - against its own sign   -> the "genuine" distances (a stranger signing it correctly)
 //   - against every other camera sign with examples -> the "impostor" distances
-// Limits per sign (nobody types a number by hand):
+// and, for a moving sign, each take played backwards and each take frozen on its middle frame (NEGATIVES below), scored
+// against every moving sign (its own first), with the held-out templates and with the shipped ones (all takes) -> more
+// "impostor" distances.
+// The scoring is match.js's own matchMoving / matchStill, so a negative gets the same best-window search the camera uses.
+// Limits per sign (nobody types a number by hand); "closest impostor" is the lowest of all of these:
 //   got   = 90th percentile of the genuine distances (about 9 in 10 strangers reach "Got it"), but never above 0.9 x the
-//           closest impostor, so a different sign cannot read as "Got it"
+//           closest impostor, so a different sign, or this sign done backwards or held still, cannot read as "Got it"
 //   close = the larger of 1.3 x got and min(1.1 x the furthest genuine, the closest impostor)
 // With one person only there is nobody to leave out, so one TAKE is left out at a time, the table says so, and the
 // limits use the wider one-person rule (see SINGLE_SPREAD below).
@@ -40,9 +44,23 @@ function distance(frames, signId, ctx, byId) {
   return r.state === 'ok' ? r.dist : null;
 }
 
+// Wrong ways to do a moving sign, made from every take of it (AUDIT-r2 A1). Each one is scored like any live take:
+// matchMoving / matchStill, so the same best-window search the camera uses (match.js liveWindows) picks its kindest
+// window. A sign's "Got it" must sit under the lowest of them, the same way it sits under the closest other sign.
+//   reversed : the take's frames played backwards (the right hand shape moving the wrong way)
+//   held     : the take's middle frame repeated for the whole take (the right hand shape, no movement)
+export const NEGATIVES = {
+  reversed: (frames) => frames.slice().reverse(),
+  held: (frames) => Array.from({ length: frames.length }, () => frames[Math.floor(frames.length / 2)]),
+};
+
 /**
  * takes: [{person, signId, take, frames}], signs: signs.json rows.
- * Returns {mode: 'person' | 'take', rows: {signId: {genuine: [], impostor: [], takes, people, unseen}}}.
+ * Returns {mode: 'person' | 'take', rows: {signId: {genuine: [], impostor: [], negative: [], lowest, takes, people,
+ * unseen}}}. impostor: other signs' takes scored against this sign. negative (moving signs only): every reversed and
+ * held take (of this sign or any other moving sign) scored against this sign, once with the templates that leave its take out and once
+ * with the templates the app ships (all takes), because that is what the camera compares with. lowest: the closest
+ * of all of those, {dist, kind: 'other sign' | 'reversed' | 'held', from: signId, take}.
  */
 export function leaveOneOut(takes, signs, minSeen = MIN_SEEN) {
   const byId = Object.fromEntries(signs.map((s) => [s.id, s]));
@@ -53,12 +71,32 @@ export function leaveOneOut(takes, signs, minSeen = MIN_SEEN) {
   const groupOf = (t) => (mode === 'person' ? t.person : `${t.person}#${t.signId}#${t.take}`);
   const groups = [...new Set(usable.map(groupOf))];
   const rows = {};
-  const row = (id) => (rows[id] ||= { genuine: [], impostor: [], takes: 0, people: new Set(), unseen: 0 });
+  const row = (id) => (rows[id] ||= { genuine: [], impostor: [], negative: [], lowest: null, takes: 0, people: new Set(), unseen: 0 });
+  const note = (id, dist, kind, t) => {
+    const r = row(id);
+    if (!r.lowest || dist < r.lowest.dist) r.lowest = { dist, kind, from: t.signId, take: t.take };
+  };
   for (const t of usable) {
     const r = row(t.signId);
     r.takes += 1;
     r.people.add(t.person);
   }
+  // the wrong-way versions of one take, scored against every MOVING sign in `ctx` (its own sign first of all). Not
+  // against a still sign: played backwards a take has the same frames as forwards (already an "other sign" distance
+  // there), and frozen on one frame it may simply BE that still sign's pose (a grab held at its fist is Fist).
+  const scoreNegatives = (t, ctx) => {
+    if (!byId[t.signId] || !byId[t.signId].moving) return;
+    for (const [kind, make] of Object.entries(NEGATIVES)) {
+      const frames = make(t.frames);
+      for (const id of Object.keys(ctx.templates)) {
+        if (!byId[id] || !byId[id].moving) continue;
+        const d = distance(frames, id, ctx, byId);
+        if (d == null) continue;
+        row(id).negative.push(d);
+        note(id, d, kind, t);
+      }
+    }
+  };
   for (const g of groups) {
     const held = usable.filter((t) => groupOf(t) === g);
     const templates = buildTemplates(usable.filter((t) => groupOf(t) !== g), signs, minSeen);
@@ -71,10 +109,14 @@ export function leaveOneOut(takes, signs, minSeen = MIN_SEEN) {
           else row(t.signId).genuine.push(d);
         } else if (d != null) {
           row(id).impostor.push(d);
+          note(id, d, 'other sign', t);
         }
       }
+      scoreNegatives(t, ctx);
     }
   }
+  const shipped = { templates: buildTemplates(usable, signs, minSeen), thresholds: {}, signs };
+  for (const t of usable) scoreNegatives(t, shipped);
   return { mode, rows };
 }
 
@@ -130,7 +172,11 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
   const out = {};
   for (const id of Object.keys(rows).sort()) {
     const r = rows[id];
-    const lim = limitsFor(r.genuine, r.impostor, { single: mode === 'take' });
+    // the wrong-way takes count exactly like another sign: "Got it" is capped under the lowest of them all
+    const lim = limitsFor(r.genuine, r.impostor.concat(r.negative), { single: mode === 'take' });
+    const otherMin = r.impostor.length ? round3(Math.min(...r.impostor)) : null;
+    const negativeMin = r.negative.length ? round3(Math.min(...r.negative)) : null;
+    const lowest = r.lowest ? { ...r.lowest, dist: round3(r.lowest.dist) } : null;
     const uncalibrated = !!(lim && lim.uncalibrated);
     const counts = { got: 0, close: 0, again: 0 };
     // counted with exactly the limits that are written (an uncalibrated sign is never accepted: all "again")
@@ -138,7 +184,7 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
     for (const d of r.genuine) counts[bandFor(d, use)] += 1;
     out[id] = {
       got: lim ? lim.got : null, close: lim ? lim.close : null,
-      impostorMin: lim ? lim.impostorMin : null,
+      impostorMin: lim ? lim.impostorMin : null, otherMin, negativeMin, lowest,
       takes: r.takes, people: r.people.size, heldOut: r.genuine.length, unseen: r.unseen,
       heldOutGot: counts.got, heldOutClose: counts.close, heldOutAgain: counts.again,
       defaults: !lim,
@@ -148,11 +194,21 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
   return { mode, signs: out };
 }
 
+/** 'ok' when "Got it" sits under the lowest negative (another sign, reversed or held), else what is wrong. */
+export function separation(r) {
+  if (r.uncalibrated) return 'watch only';
+  if (r.defaults || r.got == null) return 'defaults';
+  if (r.impostorMin == null) return 'no negatives';
+  return r.got < r.impostorMin ? 'ok' : 'FAIL';
+}
+
 export function table(result) {
-  const head = ['sign', 'takes', 'people', 'held out', 'got', 'close', 'again', 'unseen', 'got<=', 'close<=', 'closest other'];
+  const head = ['sign', 'takes', 'people', 'held out', 'got', 'close', 'again', 'unseen', 'got<=', 'close<=', 'other sign',
+    'rev/held', 'lowest negative', 'got<lowest'];
   const body = Object.entries(result.signs).map(([id, r]) => [id, r.takes, r.people, r.heldOut, r.heldOutGot, r.heldOutClose,
     r.heldOutAgain, r.unseen, r.uncalibrated ? 'UNCALIBRATED' : r.got ?? 'default', r.uncalibrated ? '-' : r.close ?? 'default',
-    r.impostorMin ?? '-'].map(String));
+    r.otherMin ?? '-', r.negativeMin ?? '-',
+    r.lowest ? `${r.lowest.dist} ${r.lowest.kind} ${r.lowest.from}#${r.lowest.take}` : '-', separation(r)].map(String));
   const all = [head, ...body];
   const w = head.map((_, i) => Math.max(...all.map((row) => row[i].length)));
   const line = (row) => row.map((c, i) => (i === 0 ? c.padEnd(w[i]) : c.padStart(w[i]))).join('  ');
@@ -182,6 +238,10 @@ export function run(argv, log = console.log) {
   const unc = set.filter(([, r]) => r.uncalibrated);
   log(`${set.length - unc.length} of ${Object.keys(result.signs).length} signs got limits; the rest keep the default (got ${DEFAULT_THRESHOLDS.got}, close ${DEFAULT_THRESHOLDS.close}).`);
   for (const [id, r] of unc) log(`UNCALIBRATED ${id}: ${r.why}; the app will not check it (watch only).`);
+  const bad = Object.entries(result.signs).filter(([, r]) => separation(r) === 'FAIL');
+  log(bad.length ? `FAIL: got is not under the lowest negative for ${bad.map(([id]) => id).join(', ')}`
+    : 'every calibrated sign: got < lowest negative (other signs, reversed and held takes)');
+  result.failed = bad.map(([id]) => id);
   if (o.write) {
     writeFileSync(o.evalOut, `${JSON.stringify(Object.fromEntries(Object.entries(result.signs).map(([id, r]) => [id, { ...r, mode: result.mode }])), null, 1)}\n`);
     // the app reads exactly these numbers (match.js limits()); an uncalibrated sign is written so, never as defaults
@@ -193,7 +253,7 @@ export function run(argv, log = console.log) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    run(process.argv.slice(2));
+    if (run(process.argv.slice(2)).failed.length) process.exit(2);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

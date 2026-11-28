@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { normalise, vecToPoints, handCount, toVec } from '../js/engine/normalise.js';
 import { matchStill, matchMoving } from '../js/engine/match.js';
 import { buildTemplates, mergeRecordings, reduceTake, run as runBuild } from '../eval/build_templates.mjs';
-import { compute, limitsFor, leaveOneOut, run as runThresholds } from '../eval/thresholds.mjs';
+import { compute, limitsFor, leaveOneOut, NEGATIVES, run as runThresholds } from '../eval/thresholds.mjs';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/points.json', import.meta.url)));
 const H = fx.hands;
@@ -50,6 +50,11 @@ const signs = [
   { id: 'teacher', hands: 2, moving: true, camera: false, check: 'watch' },
 ];
 const SOURCES = { flat: H.flat, fist: H.fist, point: H.point };
+// The recorded moving signs. fx.moving.grab is open -> closed -> open, an exact palindrome (frame i equals frame n-1-i),
+// so played backwards it IS the sign and calibration must refuse it (AUDIT-r2 A1, tested below). The recordings use its
+// one-way half, open -> closed (frames 0 to 14), which a backwards take does not match. (With that half the still signs'
+// and ripple's tables are exactly what the whole grab gave them: fist .233, flat .517, point .383, ripple .244.)
+const MOVING = { grab: fx.moving.grab.slice(0, 15), ripple: fx.moving.ripple };
 
 function recordings(people = ['p1', 'p2', 'p3'], takes = 5) {
   return people.map((person, pi) => ({
@@ -58,7 +63,7 @@ function recordings(people = ['p1', 'p2', 'p3'], takes = 5) {
       ...Object.entries(SOURCES).flatMap(([signId, pts], si) => Array.from({ length: takes }, (_, k) => ({
         signId, take: k + 1, seen: 0.8, frames: stillTake(pts, 1000 * (si + 1) + pi * 100 + k * 7),
       }))),
-      ...Object.entries(fx.moving).flatMap(([signId, seq], si) => Array.from({ length: takes }, (_, k) => ({
+      ...Object.entries(MOVING).flatMap(([signId, seq], si) => Array.from({ length: takes }, (_, k) => ({
         signId, take: k + 1, seen: 1, frames: movingTake(seq, 5000 * (si + 1) + pi * 100 + k * 13),
       }))),
     ],
@@ -102,7 +107,43 @@ test('buildTemplates: the shape match.js reads, watch-only and unknown signs ski
   const ctx = { templates: t, thresholds: {}, signs };
   assert.equal(matchStill(stillTake(H.flat, 777), 'flat', ctx).band, 'got');
   assert.notEqual(matchStill(stillTake(H.fist, 778), 'flat', ctx).band, 'got');
-  assert.equal(matchMoving(movingTake(fx.moving.grab, 779), 'grab', ctx).band, 'got');
+  assert.equal(matchMoving(movingTake(MOVING.grab, 779), 'grab', ctx).band, 'got');
+});
+
+// ---------- AUDIT-r2 A1: a sign done backwards or held still never reads "Got it" ----------
+test('A1: "Got it" sits under every reversed and held take of each moving sign, scored with the runtime search', () => {
+  const takes = mergeRecordings(recordings());
+  const res = compute(takes, signs);
+  for (const id of ['grab', 'ripple']) {
+    const r = res.signs[id];
+    assert.ok(r.got > 0, `${id}: ${JSON.stringify(r)}`);
+    assert.ok(r.negativeMin != null, `${id} has no reversed/held negatives`);
+    assert.ok(r.got < r.negativeMin, `${id}: got ${r.got} is not under the lowest reversed/held ${r.negativeMin}`);
+    assert.ok(r.got < r.impostorMin, id);
+  }
+  // and the shipped templates agree: no backwards or frozen take of the recordings reads Got it
+  const ctx = { templates: buildTemplates(takes, signs), thresholds: Object.fromEntries(Object.entries(res.signs).map(([id, r]) => [id, { got: r.got, close: r.close }])), signs };
+  for (const t of takes.filter((x) => x.signId === 'grab' || x.signId === 'ripple')) {
+    for (const make of Object.values(NEGATIVES)) assert.notEqual(matchMoving(make(t.frames), t.signId, ctx).band, 'got', `${t.signId} ${t.person}#${t.take}`);
+  }
+});
+
+test('A1: a sign that is the same played backwards (a palindrome) cannot be calibrated, and says why', () => {
+  const rec = recordings();
+  rec.forEach((f, pi) => {
+    for (const t of f.takes) if (t.signId === 'grab') t.frames = movingTake(fx.moving.grab, 5000 + pi * 100 + t.take * 13);
+  });
+  const res = compute(mergeRecordings(rec), signs);
+  assert.equal(res.signs.grab.uncalibrated, true, JSON.stringify(res.signs.grab));
+  assert.equal(res.signs.grab.got, null);
+  assert.equal(res.signs.grab.lowest.kind, 'reversed');
+  assert.ok(res.signs.ripple.got > 0, 'the other moving sign is unaffected');
+});
+
+test('A1: the held-out table scores negatives against moving signs only (a frozen grab may be the Fist pose)', () => {
+  const { rows } = leaveOneOut(mergeRecordings(recordings()), signs);
+  for (const id of ['flat', 'fist', 'point']) assert.deepEqual(rows[id].negative, [], id);
+  assert.ok(rows.grab.negative.length > 0 && rows.ripple.negative.length > 0);
 });
 
 test('limitsFor: 90th percentile of genuine, capped under the closest other sign, close above got', () => {

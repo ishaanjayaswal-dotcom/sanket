@@ -39,7 +39,7 @@
   "hands": 1, "moving": true, "camera": true, "check": "camera", "aliases": ["yes", "haan", "ha"],
   "notes": {"hand": "Closed fist", "where": "At shoulder height", "movement": "The fist nods forward, like a head nodding", "face": "A small nod"}, "credit": "ISLRTC"},
  {"id": "no", "word": "No", "hindi": "नहीं", "category": "greetings", "clip": "clips/no.mp4", "poster": "clips/posters/no.jpg", "source": "N/No.mp4",
-  "hands": 1, "moving": true, "camera": true, "check": "camera", "aliases": ["no", "nahi", "nahin"],
+  "hands": 1, "moving": true, "camera": false, "check": "watch", "aliases": ["no", "nahi", "nahin"],
   "notes": {"hand": "Open hand, palm forward", "where": "In front of your face", "movement": "Turns side to side", "face": "A small head shake"}, "credit": "ISLRTC"},
  {"id": "good", "word": "Good", "hindi": "अच्छा", "category": "greetings", "clip": "clips/good.mp4", "poster": "clips/posters/good.jpg", "source": "G/Good.mp4",
   "hands": 1, "moving": false, "camera": true, "check": "camera", "aliases": ["good", "accha", "achha", "nice"],

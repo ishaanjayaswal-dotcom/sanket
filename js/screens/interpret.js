@@ -3,18 +3,15 @@
 // The camera frames stay on this device: only hand points go to the matcher, nothing is uploaded or stored.
 import { shell, esc, ic, emptyState } from '../ui/kit.js';
 import { normalise } from '../engine/normalise.js';
-import { recognise, seen, MIN_SEEN } from '../engine/match.js';
 import { speak, speakSupported } from '../engine/speech.js';
 import * as landmarks from '../engine/landmarks.js';
-import { decideRead, pendingExpired } from '../engine/reader.js';
+import { readWindow, pendingExpired } from '../engine/reader.js';
 import { direction } from './speak.js';
 
 export const meta = { title: 'Interpret', tab: 'interpret' };
 
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
   [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
-const WINDOW = 30; // frames the matcher looks at
-const MIN_FRAMES = 10;
 const EVERY = 500; // ms between reads
 const COOLDOWN = 1500; // ms after a word is accepted
 
@@ -91,11 +88,9 @@ export function createReader({ video, canvas, signs, templates, thresholds, onCh
   function read() {
     const now = performance.now();
     if (state.pending && pendingExpired(pendingAt, now)) { state.pending = null; pendingAt = null; emit(); }
-    if (state.phase !== 'running' || now < cooldownUntil || buf.length < MIN_FRAMES) return;
-    const frames = buf.slice(-WINDOW);
-    const lost = seen(frames) < MIN_SEEN;
-    if (lost && lastWord) lastWord.needGone = false;
-    const d = decideRead({ lost, ready: state.ready, result: lost || !state.ready ? null : recognise(frames, rctx), lastWord });
+    if (state.phase !== 'running' || now < cooldownUntil) return;
+    const d = readWindow(buf, { ctx: rctx, ready: state.ready, lastWord });
+    if (!d) return;
     state.hands = d.hands;
     if (d.notReady) state.ready = false;
     if (d.accept) accept(d.accept);
@@ -215,7 +210,8 @@ export const wordsLine = (s, byId) => s.words.map((id, i) => {
 
 /**
  * What the card says. o: { byId, compact? }. Returns HTML (no wrapper).
- * States: not ready (no examples), nothing yet, a word (sure), a close pair (Was it A or B?), I can't see your hands, I don't know.
+ * States: not ready (no examples), nothing yet, a word (a sure Got it, or a tapped guess), a guess (Was it A or B? / Was it A?),
+ * I can't see your hands, I don't know.
  */
 export function readerBody(s, o) {
   const { byId } = o;
@@ -231,11 +227,15 @@ export function readerBody(s, o) {
       <div class="row mt16"><a class="btn pri sm" href="#/speak">${ic('mic')}Speak to sign instead</a></div>${hands(s)}`;
   }
   let main;
-  if (s.pending) {
+  if (s.pending && s.pending.length) {
+    // a guess is never a word until it is tapped (engine/reader.js decideRead): one sign asks "Was it A?", two ask "A or B?"
     const [a, b] = s.pending;
+    const ask = b ? `Was it ${esc(name(a))} or ${esc(name(b))}?` : `Was it ${esc(name(a))}?`;
+    const picks = b ? `<button class="chip" data-pick="${esc(a)}">${esc(name(a))}</button><button class="chip" data-pick="${esc(b)}">${esc(name(b))}</button><button class="chip" data-pick="">Neither, sign it again</button>`
+      : `<button class="chip" data-pick="${esc(a)}">Yes, ${esc(name(a))}</button><button class="chip" data-pick="">No, sign it again</button>`;
     main = `<p class="caption mt8" data-state="unsure">${s.words.length ? `${wordsLine(s, byId)} · ` : ''}<span class="q">?</span></p>
-      <p class="mt16" style="font-weight:600">I'm not sure about the last sign. Was it ${esc(name(a))} or ${esc(name(b))}?</p>
-      <div class="chips mt12"><button class="chip" data-pick="${esc(a)}">${esc(name(a))}</button><button class="chip" data-pick="${esc(b)}">${esc(name(b))}</button><button class="chip" data-pick="">Neither, sign it again</button></div>`;
+      <p class="mt16" style="font-weight:600">I'm not sure about the last sign. ${ask}</p>
+      <div class="chips mt12">${picks}</div>`;
   } else if (s.words.length) {
     main = `<p class="caption mt8" data-state="word" data-word="${esc(s.words[s.words.length - 1])}">${wordsLine(s, byId)}</p>
       <div class="row mt16">${speakable ? `<button class="btn pri sm" data-speak-it>${ic('volume')}Speak it</button>` : ''}<button class="btn quiet sm" data-clear>Clear</button></div>
