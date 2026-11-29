@@ -11,7 +11,7 @@ you don't speak". It is a learning helper. It is not a translator and not a repl
 
 **How the code works, part by part:** [WALKTHROUGH.md](WALKTHROUGH.md)
 
-This README matches commit `b0725df`.
+The code this README describes is commit `339d9ad`.
 
 ## Run it on your computer
 
@@ -30,9 +30,10 @@ Run the tests:
 npm test
 ```
 
-`npm test` runs `node --test tests/*.test.mjs`. At commit `cba83d3` the 10 test files pass 170 tests with 0 failures. The
-full browser suite in `journeys/` (needs `npm install` first, then `npm run journeys`) gave 81 passed, 11 skipped and 0
-failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, which runs on the laptop only by design.
+`npm test` runs `node --test tests/*.test.mjs`. At commit `339d9ad` the 10 test files run 159 tests: 152 pass, 0 fail
+and 7 are skipped. The 7 skipped check that a sign done backwards or held still is kept out of "Got it". That limit
+was switched off on purpose (`DECISIONS.md` 25), so they are not passes. The full browser suite in `journeys/` (needs
+`npm install` first, then `npm run journeys`): 70 passed, 0 failed, 0 skipped at `339d9ad`.
 
 ## What works
 
@@ -47,7 +48,7 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
   backwards or held still is no longer kept out of "Got it" (`DECISIONS.md` 25).
 - **Interpret, you speak and it signs:** type or speak a sentence. It drops small words, puts the question word last and
   plays a clip for each word it has. A word with no clip shows as plain text.
-- **Interpret, they sign and it reads:** the camera reads one of the 4 camera signs. It writes a word only on a sure
+- **Interpret, they sign and it reads:** the camera reads one of the 2 camera signs (Hello, Yes). It writes a word only on a sure
   "Got it". Otherwise it asks "Was it X?" or "Was it X or Y?" and waits for your tap.
 - **Dictionary, You page, progress:** search the 30 signs. Your streak and checked signs are saved on your device only.
 - **Record page:** records new examples in the browser and downloads them as a file.
@@ -57,8 +58,9 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 - It does not see your face or body, and both are part of a sign.
 - It cannot follow fast two-hand signs where the hands touch or cross.
 - It has no letters, because there are no letter clips.
-- It checks only 4 of 30 signs. Water, Good, One and Two are watch only in this cut: every example of them so far is one
-  signer (the ISLRTC clip) and they were not tested on anyone else. Bad, Three, Food and No were planned for the camera and moved to watch only, because the
+- It checks only 2 of 30 signs: Hello and Yes. Thank you and Please lost the camera check on 29 November 2026: once a
+  second person's takes were added, they could not be told apart from each other. Water, Good, One and Two are watch
+  only: every example of them so far is one signer (the ISLRTC clip). Bad, Three, Food and No were planned for the camera and moved to watch only, because the
   check could not be trusted for them (No: a limit that keeps No played backwards out read No's own clip "Got it" only
   1 time in 4, `RESULT-F4.md`). The reasons are in [WALKTHROUGH.md](WALKTHROUGH.md).
 - It does not read sentences or signs it was not shown.
@@ -68,6 +70,8 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
   Water read "Got it"), B1 (the hand overlay) and B2 (a "Close" became a word). It left A4 (the "people per sign"
   count) and C1 (the privacy line) open. Both were fixed at `b0725df`, and the check of that fix (`AUDIT-A4C1.md`)
   closed both. The smaller gaps that do not block are listed in `FOLLOWUPS.md`.
+- `DECISIONS.md` 25 (29 November 2026) switched off the limit that kept a sign done backwards or held still out of
+  "Got it", so the kind of case A1 closed can happen again for Hello and Yes. No audit has looked at that change yet.
 
 ## Privacy, in plain words
 
@@ -90,28 +94,28 @@ What was measured, and what was not.
 
 | Test | Result | Where it comes from |
 |---|---|---|
-| Automatic tests | 170 pass, 0 fail, 10 files | `npm test`, run at `cba83d3` |
-| Whole browser suite | 81 passed, 11 skipped, 0 failed | `npm run journeys`, run at `cba83d3` |
-| Held-out examples: leave one take out, score it against the rest (4 camera signs) | 27 of 28 "Got it", 1 "Close" (a Yes take) | `eval/thresholds.json`, sum of `heldOutGot` for hello, thank-you, please, yes (the file was made with 8 signs: 54 of 56) |
+| Automatic tests | 152 pass, 0 fail, 7 skipped (not passes), 10 files | `npm test`, run at `339d9ad` |
+| Whole browser suite | 70 passed, 0 skipped, 0 failed | `npm run journeys`, run at `339d9ad` |
+| Leave one person out: each person's takes scored against only the other person's examples (2 camera signs, 2 people) | Hello 10 of 12 "Got it", 2 "Close"; Yes 10 of 12 "Got it", 2 "Close" | `eval/thresholds.json`, `heldOutGot` and `heldOutClose` for hello and yes, `mode` "person" |
 | First page load on a phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
 | Camera ready on simulated Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
-| Stranger signs the 4 camera signs 5 times (target 16 of 20) | **not measured** | `js/data/results.json` |
-| Person who recorded examples (target 18 of 20) | **not measured** | `js/data/results.json` |
-| Wrong sign on purpose, real people (target 0 of 8) | **not measured** | `js/data/results.json` |
+| Stranger signs the 2 camera signs 5 times (target 8 of 10) | **not measured** | `js/data/results.json` |
+| Person who recorded examples (target 9 of 10) | **not measured** as that test (see the note below) | `js/data/results.json` |
+| Wrong sign on purpose, real people (target 0 of 4) | **not measured** | `js/data/results.json` |
 | Speed on a phone (target 15 frames a second) | **not measured** | `js/data/results.json` |
 | 10 test sentences for speak to sign | **not run as a table** | `js/data/results.json` |
 
-Read the "27 of 28" with care. All 28 examples come from one signer: the ISLRTC clip, 7 takes per sign for 4 signs
-(`eval/recordings/`). It says how well that signer's own takes match each other. It does not say how a stranger will
-score, and strangers will score worse (`DECISIONS.md`, decision 14). When recordings from at least two more people are
-added, the same command switches to leave-one-person-out and gives a stranger number. Calibration now also scores every
-moving take played backwards and held still, and keeps "Got it" under the closest of them.
+Read the "10 of 12" with care. There are two people: the ISLRTC signer and Ishaan, 12 takes per sign between them
+(`eval/recordings/`). Each person's takes are scored against only the other person's examples, so each number is one
+person scored against one other person. A stranger the app never saw is still not measured, and strangers will likely
+score worse (`DECISIONS.md`, decision 14). Ishaan's own takes are now among the stored examples, so in the app he scores
+higher than this: 5 of 5 on Hello and 5 of 5 on Yes, which proves nothing about strangers. Calibration still scores
+every moving take played backwards and held still, but no longer keeps "Got it" under them: Hello is a wave, and
+across two people a wave played backwards scored as close as the real thing (`DECISIONS.md` 25).
 
 A fake-camera journey (`journeys/camera-real.spec.mjs`) plays each sign's own clip into the camera, then into the
-camera while practising a different sign. In a laptop run at `b0725df`, when 8 signs had the camera check, all 8 own clips
-read "Got it" and all 8 wrong signs read "Try again" (16 of 16 passed). That run is not repeated for the 4-sign cut: it
-needs the clip files from `sh eval/make_y4m.sh`, and the journey now lists only the 4 camera signs. Water's own clip read "Close" once in 9 laptop runs (.181 against a "Got it"
+camera while practising a different sign. In a run at `339d9ad` (`sh eval/make_y4m.sh` first), Hello's and Yes's own clips read "Got it" (0.070 to 0.183) and each read "Try again" when practising the other (1.001 to 1.088), on phone and laptop width: 8 of 8. The camera plays the ISLRTC signer, whose takes are among the examples, so this checks the wiring, not a stranger. Water's own clip read "Close" once in 9 laptop runs (.181 against a "Got it"
 limit of .170), because the limit was tightened to keep a backwards Water out (`RESULT-F4.md`). The earlier "9 of 9"
 was 9 signs at an older commit and does not apply now.
 

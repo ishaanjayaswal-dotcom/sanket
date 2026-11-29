@@ -88,11 +88,11 @@ hands'. It never marks me wrong for that. And the video stays on my phone."
 **Facts:** 3-2-1 and about 2 s: `js/screens/practice.js` (`COUNT_FROM` 3, `CAPTURE_MS` 2000). Three bands and cannot-see:
 `js/engine/match.js`. Tip wording: `js/engine/tips.js`.
 
-**Only 4 signs have the camera check:** Hello, Thank you, Please and Yes. Demo one of those four. Water, Good, One and Two
-show clips only: their page has no "Try it on camera" button, and that is on purpose (section 7).
+**Only 2 signs have the camera check:** Hello and Yes. Demo one of those two. Thank you, Please, Water, Good, One and
+Two show clips only: their page has no "Try it on camera" button, and that is on purpose (section 7).
 
 **Caution:** a live demo can miss. Record two takes and keep the best, but do not fake the screen. If "Got it" does not
-show, say so and move on. A moving sign held still should not pass; `tests/match.test.mjs` checks that on made-up takes.
+show, say so and move on. Do not show a sign held still or done backwards as a check: since `DECISIONS.md` 25 it can read "Got it".
 
 ---
 
@@ -109,11 +109,11 @@ typing always works. Sanket drops small words and moves the question word to the
 BOOK, WHERE. It plays a clip for each word it has, and shows plain text for a word it does not. 'Interpret' is a helper.
 It is not a translator, and it says what it knows."
 
-**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 4
-signs it knows. It only writes a word when it is sure, and otherwise asks 'Was it A or B?' and waits for my tap."
+**Then (5 seconds):** show `#/interpret` for the camera reading side: "The other way, the camera can read one of the 2
+signs it checks. It only writes a word when it is sure, and otherwise asks 'Was it A or B?' and waits for my tap."
 
 **Facts:** the gloss example was run on this repo (`js/engine/gloss.js`, `gloss("Where is your book?", signs)`). Speech
-goes to Google in Chrome: `docs/FACTS.md`, section 8. 4 camera signs: `js/data/signs.json`. Only a sure "Got it" writes a word: `js/engine/reader.js`, `decideRead`.
+goes to Google in Chrome: `docs/FACTS.md`, section 8. 2 camera signs: `js/data/thresholds.json` (Thank you and Please are uncalibrated). Only a sure "Got it" writes a word: `js/engine/reader.js`, `decideRead`.
 
 ---
 
@@ -143,14 +143,15 @@ path: `js/engine/match.js`, `DECISIONS.md` decision 18.
 **Address:** `#/dictionary`
 
 **Say:**
-"Here is what it cannot do. It checks 4 of the 30 signs: Hello, Thank you, Please and Yes. It does not see your face or body, and those are part of a
-sign. It cannot follow fast two-hand signs. It has no letters. Water, Good, One and Two are watch only, because every
+"Here is what it cannot do. It checks 2 of the 30 signs: Hello and Yes. It does not see your face or body, and those are part of a
+sign. It cannot follow fast two-hand signs. It has no letters. Thank you and Please are watch only because, with two people recorded, they looked too much alike.
+Water, Good, One and Two are watch only, because every
 example I have of them is one signer, the ISLRTC clip, and I have not tested them on anyone else. Bad, Three, Food and No
 are watch only too: the finder cannot see the hand in Bad, Three looks like Two, Food reads Got it even when I hold my
 hand still, and No's own clip passed only 1 time in 4 once I made it reject No played backwards. And it is not a human
 interpreter."
 
-**Facts:** 4 of 30: `js/data/signs.json`. Watch-only reasons: Water, Good, One and Two, one signer only and untested on
+**Facts:** 2 of 30: `js/data/thresholds.json`. Watch-only reasons: Thank you and Please, `DECISIONS.md` 25; Water, Good, One and Two, one signer only and untested on
 anyone else (this cut); `DECISIONS.md`, decisions 16, 18 and 19 for the others; No: `RESULT-F4.md`. Everything else:
 `README.md`, "What works".
 
@@ -163,22 +164,23 @@ anyone else (this cut); `DECISIONS.md`, decisions 16, 18 and 19 for the others; 
 **Address:** none. The app no longer has a test table page (removed 29 Nov), so show the card as a slide.
 
 **Say:**
-"The numbers I actually measured. 170 automatic tests pass. On the recorded examples, 27 of 28 held-out takes got 'Got
-it' and the other 1 got 'Close'. But all 28 are from one signer, the ISLRTC clip, so that is not a stranger test. The first page is 0.16 MB. The hand
+"The numbers I actually measured. 152 automatic tests pass and 7 are switched off, on purpose. I recorded myself next to
+the dictionary signer, and scoring each of us against only the other's examples, Hello and Yes read 'Got it' 10 of 12
+times and 'Close' the other 2. That is two people, not a stranger test. The first page is 0.16 MB. The hand
 finder is a 10.6 MB download, and on slow 3G the camera took 63 seconds to be ready. And what I have not measured: a
 stranger signing, a second person signing, speed on a phone, and a full lesson on the live link. Those say 'not measured'."
 
 | Number | Value | Where it comes from |
 |---|---|---|
-| Automatic tests | 170 pass, 0 fail (10 files) | `npm test` on this repo, run at `cba83d3` |
-| Whole browser suite | 81 passed, 11 skipped (phone runs of the fake camera), 0 failed | `npm run journeys`, run at `cba83d3` |
-| Held-out takes that got "Got it" | 27 of 28 (1 "Close": a Yes take), one signer, the 4 camera signs | `eval/thresholds.json` (sum of `heldOutGot` and `heldOutClose` for hello, thank-you, please, yes; 27 and 1 of 28, from 7 + 7 + 7 + 6 "Got it" out of 7 each) |
+| Automatic tests | 152 pass, 0 fail, 7 skipped (not passes), 10 files | `npm test` on this repo, run at `339d9ad` |
+| Whole browser suite | 70 passed, 0 skipped, 0 failed | `npm run journeys`, run at `339d9ad` |
+| Leave one person out (2 people) | Hello 10 of 12 "Got it", 2 "Close"; Yes 10 of 12 "Got it", 2 "Close" | `eval/thresholds.json`, `heldOutGot` and `heldOutClose` for hello and yes |
 | First page load, phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, at `4c590e9` |
 | Camera ready on Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, at `4c590e9` |
-| Stranger test, 4 camera signs (target 16 of 20) | **not measured** | `js/data/results.json` is `null` |
-| Same-person test (target 18 of 20) | **not measured** | `js/data/results.json` is `null` |
-| Wrong sign on purpose (target 0 of 8) | **not measured on people** | `js/data/results.json` is `null` |
+| Stranger test, 2 camera signs (target 8 of 10) | **not measured** | `js/data/results.json` is `null` |
+| Same-person test (target 9 of 10) | **not measured** | `js/data/results.json` is `null` |
+| Wrong sign on purpose (target 0 of 4) | **not measured on people** | `js/data/results.json` is `null` |
 | Speed on a phone (target 15 frames a second) | **not measured** | `js/data/results.json` is `null` |
 | 10 test sentences | **not run as a table** | `js/data/results.json` is `null` |
 | A full lesson on the live link | **not measured** | `js/data/results.json` is `null` |

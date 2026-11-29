@@ -34,11 +34,12 @@ the quick quiz, and step 10 is "Lesson done" (`DECISIONS.md`, build choice 5). T
 we re-encoded them to 480p H.264 so Android and Firefox can play them (`DECISIONS.md`, build choice 2; measured with
 `du` on `clips/*.mp4`).
 
-The camera signs are Hello, Thank you, Please and Yes. That is 4 of 30 (`js/data/signs.json`). Water, Good, One and Two
-are watch only in this cut: every example of them so far is one signer (the ISLRTC clip) and they were not tested on anyone
-else.
-Each camera sign has 7 stored takes, so 28 active examples in all (`js/data/templates.json`; it also holds the 7 takes each
-of No, Water, Good, One and Two, which are unused now that those signs are watch only).
+The camera signs are Hello and Yes. That is 2 of 30. A sign is checked when `js/data/signs.json` plans a camera check
+and `js/data/thresholds.json` gives it a limit. Thank you and Please were camera signs until 29 November 2026. Once a
+second person (Ishaan) recorded them, they could not be told apart from each other, so they are watch only now
+(`DECISIONS.md` 25). Water, Good, One and Two are watch only: every example of them so far is one signer.
+`js/data/templates.json` holds 12 takes each for Hello, Thank you, Please and Yes, from two people: the ISLRTC signer
+and Ishaan.
 
 **A judge might ask: "Where do your clips come from, and can you use them?"**
 Say: "They are from the ISLRTC dictionary, published by the Government of India on data.gov.in, and deaf signers sign
@@ -128,15 +129,19 @@ dividing by palm size removes both. What is left is the shape."
 frame. The app takes the 3 nearest examples (`K_NEAREST` is 3) and averages their distances. The take's score is the
 median frame's score. That is "nearest neighbours": the sign is judged by its closest known examples.
 
-**Moving signs (Hello, Thank you, Please, Yes; Water and No were camera signs before).** Signing speed changes, so the app lines the frames up with
+**Moving signs (Hello and Yes; Thank you, Please, Water and No were camera signs before).** Signing speed changes, so the app lines the frames up with
 **DTW** (dynamic time warping: it stretches and squeezes time to find the best match between two sequences). Details:
 
 - Every take is resampled to 30 frames (`DTW_FRAMES` in `js/engine/dtw.js`).
 - DTW may only shift frames by 6 steps (`DTW_BAND`).
 - It also scores **the wrist path**, meaning where the wrist travels. Without it, a sign held still or played backwards
   could look right frame by frame. Each frame's distance is
-  `sqrt(shape^2 + (0.75 x wrist gap / path size)^2)`. The 0.75 is `PATH_WEIGHT` and the path size is never less than 0.5
-  palm (`PATH_FLOOR`). One frame's path cost is capped at 1.5 (`PATH_CAP`, 2 x 0.75).
+  `sqrt(shape^2 + (0.4 x wrist gap / path size)^2)`. The 0.4 is `PATH_WEIGHT` (it was 0.75; at 0.75 the path outweighed
+  the hand shape and a second person never matched, `DECISIONS.md` 25) and the path size is never less than 0.5 palm
+  (`PATH_FLOOR`). One frame's path cost is capped at 0.8 (`PATH_CAP`, 2 x 0.4).
+- **Rest pose cut.** The ISLRTC clips start and end with the arm rising into view and dropping out of it. A learner
+  starts with the hand already up, so those frames never matched. `eval/rest_pose.mjs` cuts the frames at each end where
+  the wrist is more than 1 palm below its middle position, and always keeps at least half the take.
 - **Best window.** A 2 second capture holds the hand rising before the sign and dropping after it, but the stored
   examples are cut to just the sign. `liveWindows` tries cutting up to 0.3 off each end in steps of 0.1, keeps at least
   half, and the best score wins. That gives 15 windows for a 30 frame take.
@@ -151,8 +156,8 @@ still, or a sign played backwards, is still wrong in every window (`tests/match.
 
 **A judge might ask: "Is this machine learning?"**
 Say: "It is a comparison, not a trained network. We keep recorded examples, measure how far your hand is from them, and
-set limits by testing. The benefit is that I can explain every number. The cost is that it only knows the 4 signs we have
-examples for."
+set limits by testing. The benefit is that I can explain every number. The cost is that it only checks the 2 signs whose
+examples could be told apart."
 
 ---
 
@@ -168,29 +173,30 @@ examples for."
 **File and function.** `js/engine/match.js`, function `bandFor`. The limits are made by `eval/thresholds.mjs` and saved
 in `js/data/thresholds.json` (the same numbers are in `eval/thresholds.json`).
 
-**How the limits are set.** With one signer, the script leaves one take out at a time and sees how far it lands from the
-other six. Then `got` is the smaller of three things: 3 times the 90th percentile of those held-out distances (with a
-floor of 0.18), 0.6 times the closest "wrong" take, and 0.3. A wrong take is another sign, or, for a moving sign, one of
-its own takes played backwards or held still (`eval/thresholds.mjs`, `NEGATIVES`). `close` is at least 1.3 times `got`. Limits are rounded down.
+**How the limits are set.** With two or more people recorded (now the ISLRTC signer and Ishaan), the script leaves one
+person out at a time and scores their takes against the other person's examples. `got` is the 90th percentile of those
+held-out distances, kept under 0.9 times the closest other sign. `close` is at least 1.3 times `got`. With only one
+person it leaves one take out instead and uses a stricter rule (3 times the spread, under 0.6 times the closest other
+sign, at most 0.3). Each moving take is also scored played backwards and held still (`NEGATIVES`). Those scores are
+reported but no longer hold the limit down (`GATE_NEGATIVES` is false, `DECISIONS.md` 25). Limits are rounded down.
 A sign that cannot be told apart from another sign is marked uncalibrated and is not checked (`DECISIONS.md`, decisions
 14 and 20).
 
-**Worked example (`js/data/thresholds.json`).** Hello has `got` 0.3 and `close` 0.514. The closest other sign is 0.645
-away, but Hello played backwards lands at 0.515, so that is what holds `close` down. Two has `got` 0.18 and `close`
-0.36, and its closest other sign is 0.458 away (Two is watch only in this cut, so this shows how the limits were set, not a
-live check). Water has `got` 0.17 (0.6 times its closest backwards take, 0.284); it is watch only now too. When we left
-one take out at a time, for the 4 camera signs: 27 of 28 takes reached "Got it" and 1 reached "Close", a Yes take (sum of
-`heldOutGot` and `heldOutClose` for hello, thank-you, please and yes in `eval/thresholds.json`). With all 8 signs it was
-54 of 56; the file was not made again for this cut. Water's own live clip read "Close" once in 9 laptop runs (.181 against
-.170), the price of keeping a backwards Water out (`RESULT-F4.md`).
+**Worked example (`js/data/thresholds.json`).** Hello has `got` 0.51 and `close` 0.67. Its closest other sign is 0.671
+away, so `close` stops just under it. Yes has `got` 0.469 and `close` 0.61, and its closest other sign is 0.898 away.
+Leaving one person out at a time, Hello read "Got it" 10 of 12 times and "Close" 2 times, and Yes the same
+(`heldOutGot` and `heldOutClose` in `eval/thresholds.json`). Thank you and Please are uncalibrated: across the two
+people, each one's closest other sign was the other (0.516 and 0.467 away), and no limit kept them apart.
 
-**Read this part honestly.** All 28 examples are from one signer, the ISLRTC clip. So "27 of 28" says how well the
-signer's own takes match each other. It does not say how a stranger will score. Strangers will score worse
-(`DECISIONS.md`, decision 14). The stranger test is not measured.
+**Read this part honestly.** Two people is a small test. Each number is one person scored against one other person: the
+ISLRTC signer against Ishaan's examples, and Ishaan against the ISLRTC signer's. A stranger the app never saw is not
+measured, and will likely score worse (`DECISIONS.md`, decision 14). And since `DECISIONS.md` 25, a sign done backwards or
+held still is no longer kept out of "Got it".
 
 **A judge might ask: "How accurate is it?"**
-Say: "On the examples from the clip's own signer, 27 of 28 held-out takes got 'Got it' and 1 got 'Close'. I have not tested a stranger or
-a second person yet, so I cannot give you an accuracy for real users. That is the next thing to measure."
+Say: "I recorded myself next to the dictionary signer. Scoring each of us against only the other's examples, Hello and
+Yes read 'Got it' 10 of 12 times and 'Close' the other 2. That is two people, so I cannot give you an accuracy for a
+stranger yet. That is the next thing to measure."
 
 ---
 
@@ -309,16 +315,17 @@ From `FOLLOWUPS.md`, `AUDIT-r2.md` and `js/screens/limits.js`. Say these out lou
 - 5 of the 10 example sentences start on a "no sign for this word yet" card (T2-5).
 - Some screens scroll sideways at 320 px wide (T3-5).
 
-### The four signs that are watch only
+### The signs that are watch only
 
-We planned 12 camera signs. Four were moved to "watch only" after real tests, because the check could not be trusted.
+We planned 12 camera signs. 2 still have the check. The ones below were moved to "watch only" after real tests, because the check could not be trusted. Water, Good, One and Two are watch only because every example of them is one signer.
 
 | Sign | Why it is watch only | Source |
 |---|---|---|
 | **Bad** | The clip is fast and blurred, and the hand is small at the edge of the frame. The hand finder sees too few frames, so it answers "can't see". | `DECISIONS.md`, decisions 16 and 19 |
 | **Three** | It cannot be told apart from Two. A live Three scored 0.27 against a "Close" limit of 0.21, and widening the limit would let Two pass as Three. | `DECISIONS.md`, decisions 16 and 19 |
 | **Food** | The fingers tap the mouth while the wrist stays still. A hand held still still read "Got it" (0.20 to 0.27), so the check could not tell the sign from a still hand. | `DECISIONS.md`, decision 18 |
-| **No** | Moved last, in the F4 fix (`cba83d3`). The limit that keeps a backwards No out was so tight that No's own clip read "Got it" only 1 time in 4. | `RESULT-F4.md` |
+| **Thank you, Please** | Moved on 29 November 2026, after a second person (Ishaan) recorded them. Across two people each was closest to the other, and no limit kept them apart. | `DECISIONS.md` 25 |
+| **No** | Moved in the F4 fix (`cba83d3`). The limit that keeps a backwards No out was so tight that No's own clip read "Got it" only 1 time in 4. | `RESULT-F4.md` |
 
 Sorry, Help and Teacher are watch only for another reason: the clips use two hands (`DECISIONS.md`, build choice 3).
 
@@ -337,4 +344,4 @@ Sorry, Help and Teacher are watch only for another reason: the clips use two han
 | Progress and streak | `js/engine/progress.js` |
 | Reader decisions (Interpret) | `js/engine/reader.js` |
 | Make examples and limits | `eval/clip_recordings.mjs`, `eval/build_templates.mjs`, `eval/thresholds.mjs` |
-| Tests | `tests/` (170 pass, 0 fail, 10 files at `cba83d3`; browser suite 81 passed, 11 skipped, 0 failed), `journeys/` (browser journeys) |
+| Tests | `tests/` (152 pass, 0 fail, 7 skipped, 10 files at `339d9ad`; browser suite 70 passed, 0 skipped, 0 failed), `journeys/` (browser journeys) |
