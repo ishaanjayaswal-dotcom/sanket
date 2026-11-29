@@ -16,7 +16,9 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const INDEX = `${root}eval/cache/y4m/index.json`;
 const index = existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, "utf8")) : {};
 const signs = JSON.parse(readFileSync(`${root}js/data/signs.json`, "utf8"));
-const camera = signs.filter((s) => s.check === "camera").map((s) => s.id);
+const limits = JSON.parse(readFileSync(`${root}js/data/thresholds.json`, "utf8"));
+// an uncalibrated sign (got null) is watch only at runtime: no Start button, so it is not practised (DECISIONS 25)
+const camera = signs.filter((s) => s.check === "camera" && limits[s.id] && limits[s.id].got > 0).map((s) => s.id);
 const SUFFIX = process.env.CAMERA_REAL_SUFFIX || ""; // "-480p" or "-43": use the files made by `sh eval/make_y4m.sh 854:480` or `640:480`
 const COUNT_MS = 3000; // js/screens/practice.js COUNT_FROM seconds of count before the capture
 const PRE_LEAD = 0.25; // capture starts this long after the loop starts (the file has 0.4 s of no hand first)

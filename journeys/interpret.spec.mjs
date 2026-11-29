@@ -157,7 +157,7 @@ test("interpret: a sure word, a close pair and the unsure question show with rec
   const root = new URL("..", import.meta.url);
   const read = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
   const signs = read("js/data/signs.json"), templates = read("js/data/templates.json"), limits = read("js/data/thresholds.json");
-  const readable = signs.filter((s) => s.check === "camera" && templates[s.id] && limits[s.id]).length;
+  const readable = signs.filter((s) => s.check === "camera" && templates[s.id] && limits[s.id] && limits[s.id].got > 0).length; // uncalibrated (got null) is watch only (DECISIONS 25)
   expect(readable).toBeGreaterThan(0);
   await page.goto("#/interpret");
   await expect(page.getByText(`It can read ${readable} signs so far`)).toBeVisible();
