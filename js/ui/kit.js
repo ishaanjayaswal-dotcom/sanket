@@ -64,15 +64,11 @@ export const TABS = [
  * o: { tab, title, body, right?, back? (href or true for history back), narrow? }
  */
 export function shell(ctx, o) {
-  const { cameraCount, total } = ctx.data;
   const link = (cls) => ([id, name, icon, href]) =>
     `<a class="${cls}${id === o.tab ? ' on' : ''}" href="${href}"${id === o.tab ? ' aria-current="page"' : ''}>${ic(icon)}${name}</a>`;
   const back = o.back ? `<a class="back" href="${o.back === true ? '#/' : esc(o.back)}" aria-label="Back" data-back>${ic('left')}</a>` : '';
   return `<div class="app"><aside class="side"><a class="logo" href="#/" aria-label="Sanket, home"><div class="mark">${ic('hand')}</div><div><b>Sanket</b><span class="hi">संकेत</span></div></a>
-    <nav aria-label="Main">${TABS.map(link('nav')).join('')}</nav><div class="grow"></div>
-    <div class="knows">${cameraCount
-    ? `<b>The camera checks ${cameraCount} of ${total} signs</b>Hands only, not the face yet. It says so when it is not sure.`
-    : '<b>The camera check is coming</b>For now every sign is watch only: watch the clip and copy it.'}</div></aside>
+    <nav aria-label="Main">${TABS.map(link('nav')).join('')}</nav></aside>
     <main class="main" id="main"><div class="wrap${o.narrow ? ' narrow' : ''}"><header class="top">${back}<h1 class="page-title" tabindex="-1">${o.title}</h1>${o.right || ''}</header>${o.body}</div></main>
     <nav class="tabbar" aria-label="Main">${TABS.map(link('tab')).join('')}</nav></div>`;
 }
