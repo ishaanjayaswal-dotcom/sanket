@@ -322,8 +322,9 @@ test('A1: the hand rising into the picture before the sign and dropping after it
 });
 
 test('A1: a "close" that is mostly the path says so in the tip', () => {
-  // goes only 0.4 of the way (0.6 of the way is still "got": a smaller movement is still the sign)
-  const short = WAVE.map((f, i) => scaledShifted(f, 1, (-0.18 * i) / 29, (0.144 * i) / 29));
+  // goes only 0.1 of the way. At PATH_WEIGHT 0.4 (DECISIONS 25) 0.4 of the way is still "got" (0.126 under 0.15): a
+  // smaller movement is still the sign. Was 0.4 of the way at PATH_WEIGHT 0.75.
+  const short = WAVE.map((f, i) => scaledShifted(f, 1, (-0.27 * i) / 29, (0.216 * i) / 29));
   const r = matchMoving(play(short), 'wave', wctx);
   assert.equal(r.band, 'close', `${r.band} ${r.dist.toFixed(3)}`);
   assert.equal(r.tip, PATH_TIP);

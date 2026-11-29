@@ -203,7 +203,9 @@ test('A4: the people count is the fewest people behind any one sign, so "from N 
 
 test('A4: the real data files give a count that matches what is shipped', () => {
   const d = dataFor(realTemplates, realThresholds);
-  const want = realSigns().filter((s) => s.check === 'camera' && (realTemplates[s.id] || []).length > 0 && realThresholds[s.id]).length;
+  // a limit counts only when it is a real calibration (app.js): an uncalibrated entry {got: null} is watch only
+  const want = realSigns().filter((s) => s.check === 'camera' && (realTemplates[s.id] || []).length > 0
+    && realThresholds[s.id] && realThresholds[s.id].got > 0).length;
   assert.equal(d.cameraCount, want);
 });
 

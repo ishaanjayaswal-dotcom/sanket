@@ -49,6 +49,7 @@ function distance(frames, signId, ctx, byId) {
 // window. A sign's "Got it" must sit under the lowest of them, the same way it sits under the closest other sign.
 //   reversed : the take's frames played backwards (the right hand shape moving the wrong way)
 //   held     : the take's middle frame repeated for the whole take (the right hand shape, no movement)
+export const GATE_NEGATIVES = false; // DECISIONS 25: reported, not a cap
 export const NEGATIVES = {
   reversed: (frames) => frames.slice().reverse(),
   held: (frames) => Array.from({ length: frames.length }, () => frames[Math.floor(frames.length / 2)]),
@@ -172,8 +173,11 @@ export function compute(takes, signs, minSeen = MIN_SEEN) {
   const out = {};
   for (const id of Object.keys(rows).sort()) {
     const r = rows[id];
-    // the wrong-way takes count exactly like another sign: "Got it" is capped under the lowest of them all
-    const lim = limitsFor(r.genuine, r.impostor.concat(r.negative), { single: mode === 'take' });
+    // "Got it" is capped under the closest OTHER sign. The wrong-way takes (reversed, held) are measured and shown in
+    // the table (rev/held, lowest negative) but no longer cap the limit (DECISIONS 25): with a real second person
+    // (p1, 2026-11-29) no limit could keep them out, because Hello is a wave and a wave played backwards is a wave,
+    // and the cap made all 4 camera signs watch only. GATE_NEGATIVES true puts the old rule back.
+    const lim = limitsFor(r.genuine, GATE_NEGATIVES ? r.impostor.concat(r.negative) : r.impostor, { single: mode === 'take' });
     const otherMin = r.impostor.length ? round3(Math.min(...r.impostor)) : null;
     const negativeMin = r.negative.length ? round3(Math.min(...r.negative)) : null;
     const lowest = r.lowest ? { ...r.lowest, dist: round3(r.lowest.dist) } : null;
@@ -199,7 +203,9 @@ export function separation(r) {
   if (r.uncalibrated) return 'watch only';
   if (r.defaults || r.got == null) return 'defaults';
   if (r.impostorMin == null) return 'no negatives';
-  return r.got < r.impostorMin ? 'ok' : 'FAIL';
+  if (!(r.got < r.impostorMin)) return 'FAIL';
+  // reversed / held are not a cap any more (GATE_NEGATIVES): say so when one of them would read "Got it"
+  return !GATE_NEGATIVES && r.negativeMin != null && r.negativeMin <= r.got ? 'ok, rev/held NOT kept out' : 'ok';
 }
 
 export function table(result) {
@@ -239,8 +245,10 @@ export function run(argv, log = console.log) {
   log(`${set.length - unc.length} of ${Object.keys(result.signs).length} signs got limits; the rest keep the default (got ${DEFAULT_THRESHOLDS.got}, close ${DEFAULT_THRESHOLDS.close}).`);
   for (const [id, r] of unc) log(`UNCALIBRATED ${id}: ${r.why}; the app will not check it (watch only).`);
   const bad = Object.entries(result.signs).filter(([, r]) => separation(r) === 'FAIL');
-  log(bad.length ? `FAIL: got is not under the lowest negative for ${bad.map(([id]) => id).join(', ')}`
-    : 'every calibrated sign: got < lowest negative (other signs, reversed and held takes)');
+  log(bad.length ? `FAIL: got is not under the closest other sign for ${bad.map(([id]) => id).join(', ')}`
+    : 'every calibrated sign: got < closest other sign');
+  const open = Object.entries(result.signs).filter(([, r]) => separation(r) === 'ok, rev/held NOT kept out');
+  if (open.length) log(`NOT KEPT OUT (DECISIONS 25): a reversed or held take reads "Got it" for ${open.map(([id]) => id).join(', ')}`);
   result.failed = bad.map(([id]) => id);
   if (o.write) {
     writeFileSync(o.evalOut, `${JSON.stringify(Object.fromEntries(Object.entries(result.signs).map(([id, r]) => [id, { ...r, mode: result.mode }])), null, 1)}\n`);

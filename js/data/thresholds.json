@@ -1,1 +1,1 @@
-{"good":{"got":0.176,"close":0.294},"hello":{"got":0.3,"close":0.514},"one":{"got":0.18,"close":0.36},"please":{"got":0.3,"close":0.6},"thank-you":{"got":0.3,"close":0.6},"two":{"got":0.18,"close":0.36},"water":{"got":0.17,"close":0.283},"yes":{"got":0.298,"close":0.497}}
+{"hello":{"got":0.51,"close":0.67},"please":{"got":null,"close":null,"uncalibrated":true},"thank-you":{"got":null,"close":null,"uncalibrated":true},"yes":{"got":0.469,"close":0.61}}

@@ -126,3 +126,26 @@ Choices already made, so nobody re-opens them. Newest at the bottom of each part
     are not Got it; rise + sign + drop is Got it, and fails, Try again 0.614, with the window search off). The
     thresholds are measured with the same windows. Allowing up to half off each end changed nothing for Please, so the
     narrower 0.3 stays.
+25. **A second real person (p1, 2026-11-29): the references are cut to the sign, the path weighs less, and only another
+    sign caps "Got it".** Ishaan reported that the camera never said Got it. His 20 takes (Hello 6, Thank you 5, Please 5,
+    Yes 5, recorded on the record page) scored 0 of 20 Got it against the shipped limits: 0.48 to 1.02 against a Got it
+    of 0.30. Three causes, each measured:
+    - **The ISLRTC references held the arm rising and dropping.** Decision 24 says "the recordings are cut to the sign";
+      they were not. `handWindow()` keeps every frame with a hand, and the signer's hand is in the picture on its way up,
+      so each moving reference ran wrist height 2.5 -> -1.1 -> 2.2 palm sizes (Hello). A learner's capture starts after
+      the countdown with the hand already up. `eval/rest_pose.mjs` now cuts leading and trailing frames whose wrist sits
+      more than 1.0 palm sizes under the middle half's median (at least half the take stays) and was run on
+      `eval/recordings/sanket-recordings-islrtc.json` (Hello 36 -> 29 frames, Yes 47 -> 30).
+    - **The path outweighed the hand shape.** On shape alone p1's Hello sat 0.20 to 0.27 from ISLRTC; the path added 0.3
+      to 0.4 to every take. A 0 / 0.25 / 0.4 / 0.5 / 0.75 sweep moved `PATH_WEIGHT` from 0.75 to 0.4.
+    - **The reversed / held cap cannot hold across people.** Hello is a wave and a wave played backwards is a wave: p1's
+      own Hello reversed scored as close to ISLRTC as forwards (0.31 against 0.33) at every weight tried. With the cap,
+      leave-one-person-out made all 4 signs watch only. `GATE_NEGATIVES = false` in `eval/thresholds.mjs`: reversed and
+      held are still scored and shown (`rev/held`, `lowest negative`, and the table says "rev/held NOT kept out"), but
+      only the closest other sign caps Got it. This reopens AUDIT-r2 A1 / AUDIT-r3 A1 on purpose: a sign done backwards
+      or held still can read Got it. The 7 tests of that rule are skipped with this reason, not passed.
+    Result, leave-one-person-out (p1 scored against ISLRTC only, ISLRTC against p1 only): Hello 10 of 12 Got it, 2 Close
+    (got 0.51, closest other sign 0.67); Yes 10 of 12 Got it, 2 Close (got 0.469, other sign 0.898). Please and Thank
+    you sit 0.467 and 0.516 from each other across people, under their own genuine spread, so calibration marks them
+    uncalibrated and the app shows them watch only (they stay planned camera signs: more people's recordings can bring
+    them back with the same command). Two people is still not a stranger test (`js/data/results.json` stays null).

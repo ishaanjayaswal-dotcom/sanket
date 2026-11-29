@@ -35,6 +35,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { normalise, vecToPoints, handCount, toVec, vecDistance } from '../js/engine/normalise.js';
+import { cutRestPose } from './rest_pose.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const framesDir = (fps) => join(here, 'cache', fps === 10 ? 'frames' : `frames-${fps}`);
@@ -127,7 +128,9 @@ export function takesFor(signId, moving, raw, n = 7, fps = 10) {
   return takeSlices(inWin.length, moving, n, fps / 10).map(([a, b], i) => {
     const part = inWin.slice(a, b);
     const share = part.filter((h) => handCount(toVec(normalise(h))) >= 1).length / part.length;
-    return { signId, take: i + 1, frames: part.map((h) => vecToPoints(normalise(h))), seen: Math.round(share * 100) / 100 };
+    const frames = part.map((h) => vecToPoints(normalise(h)));
+    // a moving take loses the arm rising into the sign and dropping out of it (DECISIONS 25, eval/rest_pose.mjs)
+    return { signId, take: i + 1, frames: moving ? cutRestPose(frames) : frames, seen: Math.round(share * 100) / 100 };
   });
 }
 

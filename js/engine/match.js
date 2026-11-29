@@ -18,7 +18,9 @@ import { fingerErrors, tipText } from './tips.js';
 // PATH_WEIGHT for every moving sign, whether the sign moves a little (Hello) or a lot (Water). A sign whose wrist
 // hardly travels (Food: the fingers tap the mouth, the wrist stays put) cannot be told from a held hand this way, so
 // it is watch only (DECISIONS.md 18).
-export const PATH_WEIGHT = 0.75; // from a 0.5 / 0.75 / 1.0 sweep on the ISLRTC takes (DECISIONS.md 18)
+// 0.4 from a 0 / 0.25 / 0.4 / 0.5 / 0.75 sweep with a real second person (p1, 2026-11-29, DECISIONS 25): at 0.75 the
+// path alone put every p1 take 0.3 to 0.4 over "Got it" (first set to 0.75 from the ISLRTC takes only, DECISIONS 18).
+export const PATH_WEIGHT = 0.4;
 export const PATH_FLOOR = 0.5; // a path under half a palm is tracking jitter and the hand settling, not the sign
 
 export const DEFAULT_THRESHOLDS = Object.freeze({ got: 0.18, close: 0.35 });

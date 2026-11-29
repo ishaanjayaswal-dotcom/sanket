@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { normalise, vecToPoints, handCount, toVec } from '../js/engine/normalise.js';
 import { matchStill, matchMoving } from '../js/engine/match.js';
 import { buildTemplates, mergeRecordings, reduceTake, run as runBuild } from '../eval/build_templates.mjs';
-import { compute, limitsFor, leaveOneOut, NEGATIVES, run as runThresholds } from '../eval/thresholds.mjs';
+import { compute, limitsFor, leaveOneOut, NEGATIVES, GATE_NEGATIVES, separation, run as runThresholds } from '../eval/thresholds.mjs';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/points.json', import.meta.url)));
 const H = fx.hands;
@@ -128,7 +128,18 @@ test('A1: "Got it" sits under every reversed and held take of each moving sign, 
   }
 });
 
-test('A1: a sign that is the same played backwards (a palindrome) cannot be calibrated, and says why', () => {
+test('DECISIONS 25: a palindrome sign gets limits, and the table says reversed is NOT kept out', { skip: GATE_NEGATIVES ? 'old rule on' : false }, () => {
+  const rec = recordings();
+  rec.forEach((f, pi) => {
+    for (const t of f.takes) if (t.signId === 'grab') t.frames = movingTake(fx.moving.grab, 5000 + pi * 100 + t.take * 13);
+  });
+  const res = compute(mergeRecordings(rec), signs);
+  assert.ok(res.signs.grab.got > 0, JSON.stringify(res.signs.grab));
+  assert.equal(res.signs.grab.lowest.kind, 'reversed');
+  assert.equal(separation(res.signs.grab), 'ok, rev/held NOT kept out');
+});
+
+test('A1: a sign that is the same played backwards (a palindrome) cannot be calibrated, and says why', { skip: GATE_NEGATIVES ? false : 'DECISIONS 25: reversed / held no longer cap Got it' }, () => {
   const rec = recordings();
   rec.forEach((f, pi) => {
     for (const t of f.takes) if (t.signId === 'grab') t.frames = movingTake(fx.moving.grab, 5000 + pi * 100 + t.take * 13);

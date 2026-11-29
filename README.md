@@ -39,10 +39,12 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 - **Learn:** 30 signs (20 words and the numbers 1 to 10) in 6 lessons of 5 signs. Each sign is a real ISLRTC clip with a
   slow button, replay and written hand notes.
 - **Quick check:** after the clips, a quiz. The word printed on each clip is covered so it does not give the answer away.
-- **Camera check:** 4 of the 30 signs: Hello, Thank you, Please and Yes. The camera finds 21
-  points on each hand and compares them with stored examples (7 takes per sign, 28 in all). It answers in three bands.
-  If it cannot see your hands it says "I can't see your hands" and does not mark you wrong. Each limit is also set so a
-  moving sign played backwards, or a hand held still, does not read "Got it".
+- **Camera check:** 2 of the 30 signs: Hello and Yes. The camera finds 21 points on each hand and compares them with
+  stored examples from two people (the ISLRTC signer and one learner, 12 per sign). It answers in three bands. If it
+  cannot see your hands it says "I can't see your hands" and does not mark you wrong. Scored by each person against
+  only the other person's examples, Hello and Yes each read "Got it" 10 of 12 times and "Close" 2 times. Thank you and
+  Please are watch only for now: across two people they could not be told apart from each other. A sign done
+  backwards or held still is no longer kept out of "Got it" (`DECISIONS.md` 25).
 - **Interpret, you speak and it signs:** type or speak a sentence. It drops small words, puts the question word last and
   plays a clip for each word it has. A word with no clip shows as plain text.
 - **Interpret, they sign and it reads:** the camera reads one of the 4 camera signs. It writes a word only on a sure
