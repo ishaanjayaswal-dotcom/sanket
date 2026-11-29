@@ -212,8 +212,10 @@ for (const [label, templates, thresholds] of [['zero camera signs', {}, {}], ['a
     const d = dataFor(templates, thresholds);
     const n = d.cameraCount;
     const sh = shell(ctxOf(d, ''), { tab: 'learn', title: 'T', body: '' });
-    if (n) assert.match(plain(sh), new RegExp(`The camera checks ${n} of ${d.total} signs`));
-    else assert.match(plain(sh), /The camera check is coming/);
+    // The sidebar camera-count card was removed (Ishaan, 2026-11-29): the frame prints no camera count either way.
+    assert.doesNotMatch(sh, /class="knows"/);
+    assert.doesNotMatch(plain(sh), /The camera checks \d+ of|The camera check is coming/);
+    assert.match(sh, /<aside class="side">[\s\S]*<nav aria-label="Main">[\s\S]*<\/aside>/, 'the sidebar still has its nav');
     const pages = {
       home: home.render(ctxOf(d, '')),
       you: you.render(ctxOf(d, 'you')),

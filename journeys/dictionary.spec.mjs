@@ -194,7 +194,7 @@ test("A4: with no recorded examples the app says the camera check is coming and 
   await page.route("**/js/data/thresholds.json*", (route) => route.fulfill({ contentType: "application/json", body: "{}" }));
   await page.goto("#/");
   await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
-  await expect(page.getByText(/The camera check is coming/).first()).toBeAttached();
+  await expect(page.locator(".side .knows")).toHaveCount(0);
   await expect(page.getByText(/The camera checks \d+ of/)).toHaveCount(0);
   await expect(page.getByText(/camera check is coming: for now/i)).toBeVisible();
   await page.goto("#/dictionary");
