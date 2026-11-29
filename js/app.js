@@ -20,7 +20,6 @@ export const ROUTES = {
   dictionary: () => import('./screens/dictionary.js'),
   sign: () => import('./screens/sign.js'),
   you: () => import('./screens/you.js'),
-  limits: () => import('./screens/limits.js'),
 };
 
 /** Parse "#/lesson/l1/3?next=x" -> {name: 'lesson', params: ['l1', '3'], query: URLSearchParams}. */

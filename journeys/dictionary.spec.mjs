@@ -208,32 +208,20 @@ test("A4: with no recorded examples the app says the camera check is coming and 
   await expect(page.getByText("Try it on camera")).toHaveCount(0);
   await page.goto("#/you");
   await expect(page.locator("[data-stat=passed]")).toHaveCount(0);
-  await page.goto("#/limits");
-  await expect(page.getByText(/Check \d+ of the/)).toHaveCount(0);
-  await expect(page.getByText(/Recorded examples are not ready yet/)).toBeVisible();
   await page.goto("#/practice/water");
   await expect(page.locator("h1").first()).toBeAttached();
   expect(errors).toEqual([]);
 });
 
-test("the camera check page explains the check and shows the test table with nothing invented", async ({ page }, testInfo) => {
+test("the camera check page is gone and the clips are still credited on You", async ({ page }, testInfo) => {
   const errors = track(page);
   await page.goto("#/limits");
-  await expect(page.locator("h1")).toHaveText("The camera check");
-  await expect(page.getByText("No video, no photo and no hand points are sent anywhere")).toBeVisible();
-  if (cameraCount) await expect(page.getByText(`Check ${cameraCount} of the ${signs.length} signs`)).toBeVisible();
-  else await expect(page.getByText(/Check \d+ of the/)).toHaveCount(0);
-  await expect(page.getByText(/3 people|three people/)).toHaveCount(0);
-  await expect(page.getByText(/fast two-hand signs/)).toBeVisible();
-  await expect(page.getByText(/Check letters/)).toBeVisible();
-  await expect(page.getByText("See your face or body")).toBeVisible();
-  // the table: one row per results.json row, every result "Not run yet" while measured is null
-  expect(results.measured).toBeNull();
-  const rows = page.locator("table.t tbody tr");
-  await expect(rows).toHaveCount(results.rows.length);
-  await expect(page.locator("table.t .tag", { hasText: "Not run yet" })).toHaveCount(results.rows.length);
-  await expect(page.getByRole("link", { name: /ISLRTC dictionary/ })).toHaveAttribute("href", /^https:\/\//);
-  await noSideways(page, "limits");
-  await shot(page, testInfo, "limits");
+  await expect(page.locator("h1").first()).not.toHaveText("The camera check");
+  await expect(page.locator('a[href="#/limits"]')).toHaveCount(0);
+  await page.goto("#/you");
+  await expect(page.locator('a[href="#/limits"]')).toHaveCount(0);
+  await expect(page.locator("[data-credits]").getByRole("link", { name: /ISLRTC dictionary/ })).toHaveAttribute("href", /^https:\/\//);
+  await noSideways(page, "you");
+  await shot(page, testInfo, "you-credits");
   expect(errors).toEqual([]);
 });

@@ -21,7 +21,6 @@ replace its `render` body (and add `mount` if it needs behaviour). Keep `meta`. 
 | Dictionary | `#/dictionary` | dictionary.js | S5 placeholder |
 | One sign | `#/sign/<signId>` | sign.js | S5 placeholder |
 | You | `#/you` | you.js | S5 placeholder |
-| How it works | `#/limits` | limits.js | S5 placeholder |
 
 An unknown route goes to `#/`. The lesson's "Try it on camera" button opens
 `#/practice/<signId>?next=%23%2Flesson%2Fl1%2F1`. Practice must send the learner back to `ctx.query.get('next')`.

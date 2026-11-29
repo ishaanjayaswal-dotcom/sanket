@@ -5,7 +5,7 @@ import { chromium } from "@playwright/test";
 
 const base = process.argv[2] || process.env.SANKET_LIVE_URL;
 if (!base) { console.error("usage: node eval/check_live.mjs <base url of a deployed copy>"); process.exit(2); }
-const routes = ["#/", "#/lesson/l1", "#/practice/water", "#/record/water", "#/dictionary", "#/speak", "#/interpret", "#/you", "#/limits"];
+const routes = ["#/", "#/lesson/l1", "#/practice/water", "#/record/water", "#/dictionary", "#/speak", "#/interpret", "#/you"];
 const browser = await chromium.launch({ channel: "chrome",
   args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 let bad = 0;

@@ -69,7 +69,7 @@ failed at `cba83d3`. The 11 skipped are phone runs of the fake-camera journey, w
 
 ## Privacy, in plain words
 
-This matches what the app says on its "How the camera check works" page (`js/screens/limits.js`).
+This is the full version of the privacy line the app shows beside the camera ("Video stays on this device").
 
 - The camera sees your hands as points, not as a picture. The points are worked out in your browser on your device. No
   video, no photo and no hand points are sent anywhere.

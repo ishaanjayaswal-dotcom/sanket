@@ -136,7 +136,6 @@ import { readFileSync } from 'node:fs';
 import { applyCameraReadiness } from '../js/app.js';
 import { createProgress } from '../js/engine/progress.js';
 import { shell, checkTag } from '../js/ui/kit.js';
-import * as limits from '../js/screens/limits.js';
 import * as home from '../js/screens/home.js';
 import * as you from '../js/screens/you.js';
 import * as sign from '../js/screens/sign.js';
@@ -193,18 +192,13 @@ test('A4: the people count is the fewest people behind any one sign, so "from N 
   const th = { please: { got: 1, close: 2 }, hello: { got: 1, close: 2 } };
   const uneven = dataFor({ please: [ex('a'), ex('b')], hello: [ex('c')] }, th);
   assert.equal(uneven.people, 1);
-  assert.doesNotMatch(limits.examplesText(uneven), /people/);
   const three = dataFor({ please: [ex('a'), ex('b'), ex('c')], hello: [ex('a'), ex('b'), ex('c')] }, th);
   assert.equal(three.people, 3);
-  assert.match(limits.examplesText(three), /from at least 3 people/);
-  // AUDIT-r3 A4: Water from 2 people, Hello from 3. The text must be true of both signs.
+  // AUDIT-r3 A4: Water from 2 people, Hello from 3. The count must be true of both signs.
   const twoThree = dataFor({ please: [ex('a'), ex('b')], hello: [ex('a'), ex('b'), ex('c')] }, th);
   assert.equal(twoThree.people, 2);
-  assert.equal(limits.examplesText(twoThree), 'Recordings of each sign from at least 2 people.');
   const one = dataFor({ please: [ex('islrtc')], hello: [ex('islrtc')] }, th);
   assert.equal(one.people, 1);
-  assert.equal(limits.examplesText(one), 'Recorded examples of each sign.');
-  assert.doesNotMatch(limits.examplesText(dataFor({}, {})), /\d/);
 });
 
 test('A4: the real data files give a count that matches what is shipped', () => {
@@ -222,15 +216,13 @@ for (const [label, templates, thresholds] of [['zero camera signs', {}, {}], ['a
     else assert.match(plain(sh), /The camera check is coming/);
     const pages = {
       home: home.render(ctxOf(d, '')),
-      limits: await limits.render(ctxOf(d, 'limits')),
       you: you.render(ctxOf(d, 'you')),
       sign: sign.render(ctxOf(d, 'sign', ['water'])),
     };
     for (const [name, html] of Object.entries(pages)) assert.doesNotMatch(plain(html), /NaN|undefined|\b0 of 0\b/, name);
-    assert.doesNotMatch(plain(pages.limits), /3 people|three people/);
-    if (n) assert.match(plain(pages.limits), new RegExp(`Check ${n} of the ${d.total} signs`));
-    else {
-      assert.doesNotMatch(plain(pages.limits), /Check \d+ of the/);
+    for (const [name, html] of Object.entries({ ...pages, shell: sh })) assert.doesNotMatch(html, /#\/limits/, `${name} links to the removed page`);
+    assert.match(plain(pages.you), /ISLRTC dictionary/, 'the clips are still credited in the app');
+    if (!n) {
       assert.doesNotMatch(pages.sign, /Try it on camera/);
       assert.doesNotMatch(pages.sign + pages.home, /class="tag teal"/, 'no Camera check tag when nothing is camera-checked');
       assert.match(plain(pages.home), /camera check is coming/i);

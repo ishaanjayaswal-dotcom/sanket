@@ -28,9 +28,9 @@ export function render(ctx) {
       <section class="card"><div class="label">This week</div><div class="mt12">${week(days)}</div>
         <p class="muted small mt12" data-streak>${streak ? `${streak} ${streak === 1 ? 'day' : 'days'} in a row` : 'No streak yet. Finish a lesson today to start one.'}</p></section>
       <section class="card"><div class="label">Practise again</div>${list}</section></div>
-    <aside class="grid"><section class="card"><div class="list">
-        <a class="item" href="#/limits"><span class="t"><b>How the camera check works</b><span class="hi">What it can and cannot do</span></span>${ic('right')}</a>
-        <a class="item" href="#/limits"><span class="t"><b>Credits</b><span class="hi">ISLRTC dictionary, MediaPipe</span></span>${ic('right')}</a></div>
+    <aside class="grid"><section class="card" data-credits><div class="label">Credits</div>
+        <p class="mt8">Every sign clip is from the <a href="https://islrtc.nic.in/" target="_blank" rel="noopener noreferrer">ISLRTC dictionary</a>, published by the Government of India and signed by deaf signers.</p>
+        <p class="muted small mt8">Hands are found with MediaPipe Hand Landmarker (Google, Apache 2.0).</p>
         <p class="muted small mt12">Your progress is saved on this device only. There is no account.</p></section>
       <section class="card" data-reset-box><div class="label">Your progress</div>
         <div data-reset-ask hidden><p class="mt8"><b>Reset all your progress?</b></p>

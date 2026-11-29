@@ -119,9 +119,9 @@ goes to Google in Chrome: `docs/FACTS.md`, section 8. 4 camera signs: `js/data/s
 
 ## 6. How the camera check works (2:20 to 2:50)
 
-**On screen:** the "How the camera check works" page.
+**On screen:** the camera practice screen with your hand in view, so the 21 hand points show.
 
-**Address:** `#/limits`
+**Address:** `#/practice/hello`
 
 **Say:**
 "Here is how it works, in four steps. One: a free Google tool called MediaPipe finds 21 points on each hand, inside the
@@ -131,16 +131,16 @@ compared with time stretched, which is called dynamic time warping, and it also 
 distance becomes Got it, Close, or Try again. It is not a trained model. It is a comparison, so I can explain every
 number."
 
-**Facts:** 21 points per hand, up to 2 hands: `js/engine/landmarks.js`. Steps match `js/screens/limits.js`. DTW and wrist
+**Facts:** 21 points per hand, up to 2 hands: `js/engine/landmarks.js`. Steps match `js/engine/README.md`. DTW and wrist
 path: `js/engine/match.js`, `DECISIONS.md` decision 18.
 
 ---
 
 ## 7. The limits, said plainly (2:50 to 3:10)
 
-**On screen:** the "It cannot yet" card on `#/limits`.
+**On screen:** the Dictionary, where every sign the camera does not check says "Watch only".
 
-**Address:** `#/limits`
+**Address:** `#/dictionary`
 
 **Say:**
 "Here is what it cannot do. It checks 4 of the 30 signs: Hello, Thank you, Please and Yes. It does not see your face or body, and those are part of a
@@ -152,7 +152,7 @@ interpreter."
 
 **Facts:** 4 of 30: `js/data/signs.json`. Watch-only reasons: Water, Good, One and Two, one signer only and untested on
 anyone else (this cut); `DECISIONS.md`, decisions 16, 18 and 19 for the others; No: `RESULT-F4.md`. Everything else:
-`js/screens/limits.js`.
+`README.md`, "What works".
 
 ---
 
@@ -160,7 +160,7 @@ anyone else (this cut); `DECISIONS.md`, decisions 16, 18 and 19 for the others; 
 
 **On screen:** a simple two-column card: "Measured" and "Not measured". Keep it on screen for the whole section.
 
-**Address:** `#/limits` (the "Our tests" table shows "Not run yet" for the rows that were not measured)
+**Address:** none. The app no longer has a test table page (removed 29 Nov), so show the card as a slide.
 
 **Say:**
 "The numbers I actually measured. 170 automatic tests pass. On the recorded examples, 27 of 28 held-out takes got 'Got
@@ -212,9 +212,9 @@ hand notes and the grammar rule. After that, letters, more signs, and working of
 
 ## 10. Credits and the AI tools (3:42 to 3:55)
 
-**On screen:** the credits card at the bottom of `#/limits`.
+**On screen:** the Credits card on the You screen.
 
-**Address:** `#/limits`
+**Address:** `#/you`
 
 **Say:**
 "Every clip is from the ISLRTC dictionary, published by the Government of India, signed by deaf signers. Hands are found

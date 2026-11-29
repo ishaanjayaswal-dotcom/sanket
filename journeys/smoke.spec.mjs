@@ -2,7 +2,7 @@
 import { test, expect } from "@playwright/test";
 
 const routes = ["#/", "#/lesson/l1", "#/practice/hello", "#/record", "#/interpret", "#/speak", "#/facetoface",
-  "#/dictionary", "#/sign/water", "#/you", "#/limits", "#/%E0%A4%A", "#/sign/%ZZ"];
+  "#/dictionary", "#/sign/water", "#/you", "#/%E0%A4%A", "#/sign/%ZZ"];
 
 test("every route opens cleanly", async ({ page }) => {
   const errors = [];

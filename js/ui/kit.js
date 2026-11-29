@@ -72,7 +72,7 @@ export function shell(ctx, o) {
     <nav aria-label="Main">${TABS.map(link('nav')).join('')}</nav><div class="grow"></div>
     <div class="knows">${cameraCount
     ? `<b>The camera checks ${cameraCount} of ${total} signs</b>Hands only, not the face yet. It says so when it is not sure.`
-    : '<b>The camera check is coming</b>For now every sign is watch only: watch the clip and copy it.'}<br><a href="#/limits">How it works ${ic('right', 'width:14px;height:14px')}</a></div></aside>
+    : '<b>The camera check is coming</b>For now every sign is watch only: watch the clip and copy it.'}</div></aside>
     <main class="main" id="main"><div class="wrap${o.narrow ? ' narrow' : ''}"><header class="top">${back}<h1 class="page-title" tabindex="-1">${o.title}</h1>${o.right || ''}</header>${o.body}</div></main>
     <nav class="tabbar" aria-label="Main">${TABS.map(link('tab')).join('')}</nav></div>`;
 }

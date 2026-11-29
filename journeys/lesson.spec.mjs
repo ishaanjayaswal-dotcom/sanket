@@ -160,18 +160,18 @@ test("A9: a slow screen that finishes after the learner went back does not take 
   page.on("pageerror", (e) => errors.push(String(e)));
   let release; const gate = new Promise((r) => { release = r; });
   let requested = false;
-  await page.route("**/js/data/results.json*", async (route) => { requested = true; await gate; await route.continue(); });
+  await page.route("**/js/data/sentences.json*", async (route) => { requested = true; await gate; await route.continue(); });
   await page.goto("#/");
   await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
-  await page.evaluate(() => { location.hash = "#/limits"; }); // the Limits screen is now waiting on its table
+  await page.evaluate(() => { location.hash = "#/speak"; }); // the Speak screen is now waiting on its sentences
   await expect.poll(() => requested).toBe(true);
-  await page.evaluate(() => { location.hash = "#/"; }); // back to Learn before the table arrives
+  await page.evaluate(() => { location.hash = "#/"; }); // back to Learn before the sentences arrive
   await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
-  release(); // the table finally arrives
+  release(); // the sentences finally arrive
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => location.hash)).toBe("#/");
   await expect(page.locator("h1", { hasText: "Learn" })).toBeVisible();
-  await expect(page.locator("h1", { hasText: "The camera check" })).toHaveCount(0);
+  await expect(page.locator("h1", { hasText: "Interpret" })).toHaveCount(0);
   expect(await page.title()).toBe("Learn · Sanket");
   expect(errors).toEqual([]);
 });
