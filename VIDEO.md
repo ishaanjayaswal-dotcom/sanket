@@ -176,9 +176,9 @@ stranger signing, a second person signing, speed on a phone, and a full lesson o
 | First page load, phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, at `4c590e9` |
 | Camera ready on Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, at `4c590e9` |
-| Stranger test (target 48 of 60) | **not measured** | `js/data/results.json` is `null` |
-| Same-person test (target 54 of 60) | **not measured** | `js/data/results.json` is `null` |
-| Wrong sign on purpose (target 2 or fewer of 24) | **not measured on people** | `js/data/results.json` is `null` |
+| Stranger test, 4 camera signs (target 16 of 20) | **not measured** | `js/data/results.json` is `null` |
+| Same-person test (target 18 of 20) | **not measured** | `js/data/results.json` is `null` |
+| Wrong sign on purpose (target 0 of 8) | **not measured on people** | `js/data/results.json` is `null` |
 | Speed on a phone (target 15 frames a second) | **not measured** | `js/data/results.json` is `null` |
 | 10 test sentences | **not run as a table** | `js/data/results.json` is `null` |
 | A full lesson on the live link | **not measured** | `js/data/results.json` is `null` |

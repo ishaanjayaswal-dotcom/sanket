@@ -94,9 +94,9 @@ What was measured, and what was not.
 | First page load on a phone | 0.16 MB, 18 requests | `docs/qa/T3.md`, measured at `4c590e9` |
 | Hand finder download | 10.62 MB | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
 | Camera ready on simulated Fast 3G | 62.9 s | `docs/qa/T3.md`, T3-8, measured at `4c590e9` |
-| Stranger signs 12 signs 5 times (target 48 of 60) | **not measured** | `js/data/results.json` |
-| Person who recorded examples (target 54 of 60) | **not measured** | `js/data/results.json` |
-| Wrong sign on purpose, real people (target 2 or fewer of 24) | **not measured** | `js/data/results.json` |
+| Stranger signs the 4 camera signs 5 times (target 16 of 20) | **not measured** | `js/data/results.json` |
+| Person who recorded examples (target 18 of 20) | **not measured** | `js/data/results.json` |
+| Wrong sign on purpose, real people (target 0 of 8) | **not measured** | `js/data/results.json` |
 | Speed on a phone (target 15 frames a second) | **not measured** | `js/data/results.json` |
 | 10 test sentences for speak to sign | **not run as a table** | `js/data/results.json` |
 
