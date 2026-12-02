@@ -4,7 +4,7 @@
 // Under half the frames with hands is "I can't see your hands", never "Try again". A sign with no recorded
 // examples is "not ready". The camera is turned off when the learner leaves (the mount cleanup).
 // Nothing here sends video or points anywhere: the frames stay in this page.
-import { focus, esc, ic, bands, check, emptyState } from '../ui/kit.js';
+import { focus, esc, ic, emptyState } from '../ui/kit.js';
 import * as hands from '../engine/landmarks.js';
 import { configure, matchStill, matchMoving } from '../engine/match.js';
 
@@ -281,19 +281,16 @@ export function mount(root, ctx) {
     const band = r.band;
     ctx.progress.setResult(id, band);
     colour = HAND_COLOUR[band];
-    setPill(band === 'got' ? 'Got it' : band === 'close' ? 'Close' : 'Try again', band !== 'again');
+    setPill('Camera on', true); // the verdict is said once, in the panel
     const word = esc(sign.word);
     const tipBox = band === 'got'
       ? `<div class="tip good mt16" data-result="got"><h3>Got it. That is ${word}.</h3><p>Your hand shape and movement matched.</p></div>`
       : band === 'close'
         ? `<div class="tip mt16" data-result="close"><h3>Close.</h3><p>${esc(r.tip || 'Look at the clip again and match the hand shape.')}</p></div>`
         : `<div class="tip bad mt16" data-result="again"><h3>Not yet.</h3><p>Watch the clip once more. Copy the hand shape first, then the movement.</p></div>`;
-    const checks = check(true, 'Hand in view')
-      + check(band === 'got', sign.moving ? 'Hand shape and movement' : 'Hand shape', band === 'got' ? '' : band === 'close' ? 'nearly there' : 'not yet');
-    setPanel(`<div class="mt16">${bands(band)}</div>${tipBox}<div class="mt12">${checks}</div>
-      <p class="muted small mt8">The camera checks your hands only. Your face is part of the sign too, and it is not checked yet.</p>`);
+    setPanel(tipBox);
     if (band === 'got') {
-      setFoot(`<b class="foot-msg" style="color:var(--good-ink);font-family:var(--head);font-size:18px">${ic('check', 'vertical-align:-4px;margin-right:6px')}Saved: ${word}, Got it</b>${cont(next, 'Continue', 'good')}`, 'good');
+      setFoot(`<span class="grow"></span>${cont(next, 'Continue', 'good')}`, 'good');
     } else {
       setFoot(`${skipLink('Continue for now')}<span class="grow"></span><button class="btn quiet" data-act="watch" type="button">${ic('replay')}Watch the sign again</button><button class="btn pri" data-act="again" type="button">${ic('replay')}Try again</button>`);
     }

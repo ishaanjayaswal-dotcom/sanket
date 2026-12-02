@@ -33,3 +33,4 @@ From the S7 audit (AUDIT.md at 4c590e9). Each one is a named limit until it is f
 | D6 | audit r3 | reader.test uses a fixed frame cadence, not real-camera timing; the cropped overlay test lacks a non-empty-arcs check | the camera-real journey covers live timing |
 | F4-No | F4 | No is watch only: a limit that keeps reversed No out read No's own clip Got only 1 of 4 | re-test with the p1 to p3 recordings |
 | A17 | audit | `#/%ZZ` crashes the router; the microphone has no note that the browser may send speech away for recognition | small; queued right after the Must fixes |
+| R1 | result screen cut, 2 Dec 2026 | "You vs the clip" replay: after a try, show the learner's own hand drawing beside the clip so the result is something they can see, not only a word | the cut (js/screens/practice.js) was remove-only by his go; the replay is new scope. `bands()` in js/ui/kit.js is now unused by any screen; drop it with the replay or keep it for the You page |
